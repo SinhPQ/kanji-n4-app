@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanji N4 Studio - Luyện Viết & Ghi Nhớ Từ Vựng JLPT N4</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans JP, Noto Serif JP & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans JP"', 'sans-serif'],
+            jp: ['"Noto Sans JP"', 'sans-serif'],
+            serifjp: ['"Noto Serif JP"', 'serif'],
+          },
+          colors: {
+            washi: {
+              50: '#FAF9F6',
+              100: '#F4F1EA',
+              200: '#E8E2D5',
+              800: '#1C1B18',
+              900: '#141311',
+            },
+            aka: {
+              500: '#D9381E',
+              600: '#B82912',
+            },
+            ai: {
+              500: '#2B5B84',
+              600: '#1E4363',
+            },
+            matcha: {
+              500: '#4A7C59',
+              600: '#386144',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.7);
+    }
+
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Genkouyoushi Paper Pattern */
+    .genkouyoushi-bg {
+      background-image:
+        linear-gradient(to right, rgba(217, 56, 30, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(217, 56, 30, 0.12) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .dark .genkouyoushi-bg {
+      background-image:
+        linear-gradient(to right, rgba(248, 113, 113, 0.1) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(248, 113, 113, 0.1) 1px, transparent 1px);
+    }
+
+    /* Canvas Touch Lock */
+    #kanji-canvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="bg-washi-50 text-stone-800 dark:bg-washi-900 dark:text-stone-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-washi-800/90 backdrop-blur-md border-b border-stone-200 dark:border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-aka-500 text-white flex items-center justify-center font-serifjp font-bold text-xl shadow-sm select-none">
+          漢
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">Kanji N4 Studio</h1>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Luyện viết & Từ vựng JLPT N4</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs (Desktop) -->
+      <nav class="hidden md:flex items-center bg-stone-100 dark:bg-stone-900 p-1 rounded-xl border border-stone-200/70 dark:border-stone-800">
+        <button onclick="switchTab('dictionary')" id="tab-dictionary" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-4 h-4"></i> Từ vựng
+        </button>
+        <button onclick="switchTab('kanji-index')" id="tab-kanji-index" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="grid-2x2" class="w-4 h-4"></i> Bảng Chữ Hán
+        </button>
+        <button onclick="switchTab('writing')" id="tab-writing" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="pen-tool" class="w-4 h-4"></i> Luyện Viết
+        </button>
+        <button onclick="switchTab('flashcard')" id="tab-flashcard" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="layers" class="w-4 h-4"></i> Flashcard 3D
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i> Trắc Nghiệm
+        </button>
+      </nav>
+
+      <!-- Right Controls: Stats & Dark Mode -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-900 border border-stone-200/70 dark:border-stone-800 text-xs font-medium">
+          <span class="flex items-center gap-1 text-matcha-600 dark:text-emerald-400" title="Số từ đã thuộc">
+            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+            <span id="header-mastered-count">0</span>/<span id="header-total-count">0</span>
+          </span>
+          <span class="text-stone-300 dark:text-stone-700">|</span>
+          <span class="flex items-center gap-1 text-amber-500" title="Từ đánh dấu sao">
+            <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500"></i>
+            <span id="header-starred-count">0</span>
+          </span>
+        </div>
+
+        <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-900 dark:hover:bg-stone-800 border border-stone-200/70 dark:border-stone-800 transition-colors" aria-label="Đổi giao diện Sáng/Tối">
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-stone-700"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom-Style Subheader Navigation -->
+    <div class="md:hidden flex items-center justify-around border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-washi-800 px-1 py-1.5 overflow-x-auto">
+      <button onclick="switchTab('dictionary')" id="mob-tab-dictionary" class="mob-nav-btn flex-1 py-1.5 px-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-1 whitespace-nowrap">
+        <i data-lucide="book-open" class="w-4 h-4"></i> Từ vựng
+      </button>
+      <button onclick="switchTab('kanji-index')" id="mob-tab-kanji-index" class="mob-nav-btn flex-1 py-1.5 px-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-1 whitespace-nowrap">
+        <i data-lucide="grid-2x2" class="w-4 h-4"></i> Chữ Hán
+      </button>
+      <button onclick="switchTab('writing')" id="mob-tab-writing" class="mob-nav-btn flex-1 py-1.5 px-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-1 whitespace-nowrap">
+        <i data-lucide="pen-tool" class="w-4 h-4"></i> Luyện viết
+      </button>
+      <button onclick="switchTab('flashcard')" id="mob-tab-flashcard" class="mob-nav-btn flex-1 py-1.5 px-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-1 whitespace-nowrap">
+        <i data-lucide="layers" class="w-4 h-4"></i> Flashcard
+      </button>
+      <button onclick="switchTab('quiz')" id="mob-tab-quiz" class="mob-nav-btn flex-1 py-1.5 px-1.5 rounded-lg text-[11px] font-medium flex flex-col items-center gap-1 whitespace-nowrap">
+        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Kiểm tra
+      </button>
+    </div>
+  </header>
+
+  <!-- GLOBAL FILTER & PROGRESS BAR -->
+  <section class="bg-white dark:bg-washi-800/60 border-b border-stone-200 dark:border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Lesson Group Selector -->
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="group-filter" class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1.5">
+            <i data-lucide="folder-kanban" class="w-3.5 h-3.5 text-aka-500"></i> Chủ đề:
+          </label>
+          <select id="group-filter" onchange="handleFilterChange()" class="bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm rounded-xl px-3 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-aka-500 max-w-full sm:max-w-xs">
+            <option value="all">Tất cả chủ đề N4 (Bài 26 - 50)</option>
+          </select>
+
+          <!-- Status Filter Pills -->
+          <div class="flex items-center gap-1 bg-stone-100 dark:bg-stone-900 p-1 rounded-xl border border-stone-200/70 dark:border-stone-800">
+            <button onclick="setStatusFilter('all')" id="status-all" class="status-pill px-2.5 py-1 rounded-lg text-xs font-medium transition-all">Tất cả</button>
+            <button onclick="setStatusFilter('starred')" id="status-starred" class="status-pill px-2.5 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1">
+              <i data-lucide="star" class="w-3 h-3 text-amber-500"></i> Yêu thích
+            </button>
+            <button onclick="setStatusFilter('unmastered')" id="status-unmastered" class="status-pill px-2.5 py-1 rounded-lg text-xs font-medium transition-all">Chưa thuộc</button>
+            <button onclick="setStatusFilter('mastered')" id="status-mastered" class="status-pill px-2.5 py-1 rounded-lg text-xs font-medium transition-all">Đã thuộc</button>
+          </div>
+        </div>
+
+        <!-- Search & Progress -->
+        <div class="flex items-center gap-3">
+          <div class="relative flex-1 sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="search-input" oninput="handleFilterChange()" placeholder="Tìm Kanji, âm On/Kun, Hán Việt..." class="w-full pl-9 pr-8 py-1.5 text-sm bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-aka-500" />
+            <button onclick="clearSearch()" id="clear-search-btn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thin Overall Progress Bar -->
+      <div class="mt-3 flex items-center gap-3">
+        <div class="flex-1 h-1.5 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden">
+          <div id="overall-progress-bar" class="h-full bg-matcha-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+        </div>
+        <span id="overall-progress-text" class="text-xs font-semibold text-stone-500 dark:text-stone-400 whitespace-nowrap">0% hoàn thành</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: DICTIONARY & LESSON EXPLORER       -->
+    <!-- ========================================== -->
+    <div id="view-dictionary" class="view-section space-y-6">
+      <!-- Stats Overview Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white dark:bg-washi-800 p-4 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-sm">
+          <div class="text-xs text-stone-500 dark:text-stone-400 font-medium">Từ vựng đang lọc</div>
+          <div id="stat-filtered" class="text-2xl font-bold mt-1 text-stone-800 dark:text-white">0</div>
+        </div>
+        <div class="bg-white dark:bg-washi-800 p-4 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-sm">
+          <div class="text-xs text-stone-500 dark:text-stone-400 font-medium">Đã ghi nhớ</div>
+          <div id="stat-mastered" class="text-2xl font-bold mt-1 text-matcha-600 dark:text-emerald-400">0</div>
+        </div>
+        <div class="bg-white dark:bg-washi-800 p-4 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-sm">
+          <div class="text-xs text-stone-500 dark:text-stone-400 font-medium">Đánh dấu sao</div>
+          <div id="stat-starred" class="text-2xl font-bold mt-1 text-amber-500">0</div>
+        </div>
+        <div class="bg-white dark:bg-washi-800 p-4 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-sm flex flex-col justify-between">
+          <div class="text-xs text-stone-500 dark:text-stone-400 font-medium">Hành động nhanh</div>
+          <button onclick="startWritingFiltered()" class="mt-1 w-full py-1.5 px-3 rounded-xl bg-aka-500 hover:bg-aka-600 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Luyện viết nhóm này
+          </button>
+        </div>
+      </div>
+
+      <!-- Vocabulary Grid -->
+      <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="vocab-empty" class="hidden text-center py-16 bg-white dark:bg-washi-800 rounded-2xl border border-stone-200 dark:border-stone-800">
+        <div class="w-12 h-12 rounded-full bg-stone-100 dark:bg-stone-900 mx-auto flex items-center justify-center text-stone-400 mb-3">
+          <i data-lucide="search-x" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-semibold">Không tìm thấy từ vựng phù hợp</h3>
+        <p class="text-sm text-stone-500 dark:text-stone-400 mt-1">Thử thay đổi bộ lọc chủ đề hoặc từ khóa tìm kiếm của bạn.</p>
+        <button onclick="resetAllFilters()" class="mt-4 px-4 py-2 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-semibold rounded-xl">
+          Đặt lại bộ lọc
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEW 1B: KANJI INDEX (ÂM ON / ÂM KUN)      -->
+    <!-- ========================================== -->
+    <div id="view-kanji-index" class="view-section hidden space-y-6">
+      <div class="bg-white dark:bg-washi-800 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-ai-500/15 text-ai-600 dark:text-sky-400 flex items-center justify-center font-serifjp font-bold">音</span>
+            Tra cứu Chữ Hán N4 — Âm On & Âm Kun
+          </h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">
+            Hiển thị <span id="kanji-index-count" class="font-bold text-stone-800 dark:text-white">0</span> chữ Kanji trích xuất từ bộ từ vựng N4. Nhấn vào từng chữ Hán để xem từ ghép & luyện viết.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">音 (On'yomi - Katakana)</span>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">訓 (Kun'yomi - Hiragana)</span>
+        </div>
+      </div>
+
+      <div id="kanji-index-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: KANJI HANDWRITING STUDIO (CANVAS)  -->
+    <!-- ========================================== -->
+    <div id="view-writing" class="view-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Column: Word Info & PDF Style Practice Boxes -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white dark:bg-washi-800 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span id="write-lesson-badge" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-900 text-xs font-semibold text-stone-600 dark:text-stone-300">
+                Bài 26
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="toggleCurrentStar('write')" id="write-star-btn" class="p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors" title="Đánh dấu từ khó">
+                  <i data-lucide="star" class="w-4 h-4"></i>
+                </button>
+                <button onclick="toggleCurrentMastered('write')" id="write-master-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors flex items-center gap-1.5">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i> <span>Chưa thuộc</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Main Kanji Display + Audio -->
+            <div class="text-center py-4 border-y border-stone-100 dark:border-stone-800/80 my-2">
+              <div class="flex items-center justify-center gap-3">
+                <h2 id="write-kanji" class="font-serifjp text-4xl sm:text-5xl font-bold tracking-wide text-stone-900 dark:text-white">
+                  診る
+                </h2>
+                <button onclick="speakCurrentWriteWord()" class="p-2.5 rounded-full bg-ai-500/10 hover:bg-ai-500/20 text-ai-600 dark:text-sky-400 transition-colors" title="Nghe phát âm tiếng Nhật">
+                  <i data-lucide="volume-2" class="w-5 h-5"></i>
+                </button>
+              </div>
+              <p id="write-kana" class="font-jp text-lg text-aka-500 font-medium mt-2">みる</p>
+              <div class="mt-2 inline-block px-3 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold uppercase tracking-wider">
+                Hán Việt: <span id="write-hanviet">CHẨN</span>
+              </div>
+              <p id="write-meaning" class="text-base font-semibold text-stone-700 dark:text-stone-200 mt-2">
+                Xem, khám bệnh
+              </p>
+            </div>
+
+            <!-- Selected Character On'yomi & Kun'yomi Detail Card -->
+            <div id="write-char-reading-box" class="mt-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/90 border border-stone-200/80 dark:border-stone-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span id="write-single-char" class="font-serifjp text-2xl font-bold text-aka-500">診</span>
+                  <span id="write-single-hv" class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400">CHẨN</span>
+                </div>
+                <span id="write-single-meaning" class="text-xs font-medium text-stone-500 dark:text-stone-400">Khám bệnh, xem xét</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
+                <div class="flex items-center gap-1.5 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 px-2.5 py-1.5 rounded-lg">
+                  <span class="font-bold shrink-0">音 On:</span>
+                  <span id="write-single-on" class="font-jp font-semibold truncate">シン</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2.5 py-1.5 rounded-lg">
+                  <span class="font-bold shrink-0">訓 Kun:</span>
+                  <span id="write-single-kun" class="font-jp font-semibold truncate">み.る</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- PDF-Style Character Breakdown (Genkouyoushi Row) -->
+            <div class="mt-4">
+              <div class="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 mb-2">
+                <span class="font-medium">Chọn từng ký tự để tập viết chi tiết:</span>
+                <span id="write-char-indicator" class="font-semibold text-aka-500">Ký tự 1/2</span>
+              </div>
+              <div id="write-char-boxes" class="flex flex-wrap gap-2 justify-center">
+                <!-- Individual Genkouyoushi mini boxes -->
+              </div>
+            </div>
+
+            <!-- Prev / Next Word Navigation -->
+            <div class="mt-5 pt-4 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between gap-3">
+              <button onclick="prevWriteWord()" class="flex-1 py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-900 dark:hover:bg-stone-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i> Từ trước
+              </button>
+              <span id="write-progress-counter" class="text-xs font-bold text-stone-500 dark:text-stone-400">1 / 10</span>
+              <button onclick="nextWriteWord()" class="flex-1 py-2.5 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-stone-200 text-white dark:text-stone-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                Từ tiếp theo <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stroke Score & Feedback Card -->
+          <div id="score-card" class="bg-white dark:bg-washi-800 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-xs text-stone-500 dark:text-stone-400 font-medium">Đánh giá nét viết mẫu</div>
+              <div id="score-feedback" class="text-sm font-semibold mt-0.5 text-stone-700 dark:text-stone-200">Hãy viết lên ô giấy bên cạnh và bấm Chấm điểm</div>
+            </div>
+            <div id="score-badge" class="w-14 h-14 rounded-2xl bg-stone-100 dark:bg-stone-900 flex items-center justify-center font-bold text-lg text-stone-400">
+              --
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Genkouyoushi Drawing Board -->
+        <div class="lg:col-span-7 bg-white dark:bg-washi-800 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 sm:p-6 shadow-sm">
+          <!-- Canvas Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-stone-100 dark:border-stone-800">
+            <div class="flex items-center gap-2">
+              <!-- Toggle Guide Watermark -->
+              <button onclick="toggleCanvasGuide()" id="btn-toggle-guide" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-aka-500/10 text-aka-600 dark:text-red-400 border border-aka-500/20 flex items-center gap-1.5 transition-colors">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Chữ mẫu mờ
+              </button>
+              <!-- Ink Color -->
+              <div class="flex items-center gap-1.5 bg-stone-100 dark:bg-stone-900 p-1 rounded-xl">
+                <button onclick="setInkColor('#1c1917')" id="ink-black" class="w-6 h-6 rounded-lg bg-stone-900 ring-2 ring-offset-1 ring-stone-400" title="Mực đen Sumi"></button>
+                <button onclick="setInkColor('#D9381E')" id="ink-red" class="w-6 h-6 rounded-lg bg-aka-500" title="Mực đỏ son"></button>
+                <button onclick="setInkColor('#2B5B84')" id="ink-blue" class="w-6 h-6 rounded-lg bg-ai-500" title="Mực xanh chàm"></button>
+              </div>
+              <!-- Brush Size -->
+              <select id="brush-size" onchange="setBrushSize(this.value)" class="bg-stone-100 dark:bg-stone-900 text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-stone-200 dark:border-stone-700">
+                <option value="6">Nét mảnh</option>
+                <option value="10" selected>Nét vừa</option>
+                <option value="15">Nét bút lông</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="undoStroke()" class="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-900 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-colors" title="Hoàn tác 1 nét">
+                <i data-lucide="undo-2" class="w-4 h-4"></i>
+              </button>
+              <button onclick="clearCanvas()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-900 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                <i data-lucide="eraser" class="w-3.5 h-3.5"></i> Xóa bảng
+              </button>
+              <button onclick="evaluateHandwriting()" class="px-3.5 py-1.5 rounded-xl bg-matcha-500 hover:bg-matcha-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Chấm điểm
+              </button>
+            </div>
+          </div>
+
+          <!-- Responsive Genkouyoushi Canvas Container -->
+          <div class="mt-4 flex flex-col items-center">
+            <div id="canvas-wrapper" class="relative w-full max-w-[420px] aspect-square rounded-2xl border-2 border-aka-500/40 dark:border-red-500/30 bg-[#FFFDF9] dark:bg-[#191816] genkouyoushi-bg shadow-inner overflow-hidden">
+              <!-- Crosshair Dashed Lines (SVG Overlay) -->
+              <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1="50" y1="0" x2="50" y2="100" stroke="rgba(217, 56, 30, 0.35)" stroke-width="0.4" stroke-dasharray="2,2" />
+                <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(217, 56, 30, 0.35)" stroke-width="0.4" stroke-dasharray="2,2" />
+                <line x1="0" y1="0" x2="100" y2="100" stroke="rgba(217, 56, 30, 0.15)" stroke-width="0.3" stroke-dasharray="2,2" />
+                <line x1="100" y1="0" x2="0" y2="100" stroke="rgba(217, 56, 30, 0.15)" stroke-width="0.3" stroke-dasharray="2,2" />
+              </svg>
+
+              <!-- Watermark Guide Character -->
+              <div id="canvas-guide-char" class="absolute inset-0 flex items-center justify-center font-serifjp font-bold text-stone-300/65 dark:text-stone-700/60 select-none pointer-events-none leading-none" style="font-size: 260px;">
+                診
+              </div>
+
+              <!-- Interactive HTML5 Drawing Canvas -->
+              <canvas id="kanji-canvas" class="relative z-10 w-full h-full block"></canvas>
+            </div>
+
+            <p class="text-xs text-stone-400 dark:text-stone-500 mt-3 text-center">
+              Mẹo: Dùng chuột hoặc ngón tay tô theo nét chữ mẫu mờ theo quy tắc từ trên xuống dưới, từ trái sang phải.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: 3D SMART FLASHCARDS                -->
+    <!-- ========================================== -->
+    <div id="view-flashcard" class="view-section hidden max-w-2xl mx-auto space-y-5">
+      <!-- Top Controls -->
+      <div class="flex items-center justify-between bg-white dark:bg-washi-800 px-4 py-3 rounded-2xl border border-stone-200 dark:border-stone-800">
+        <div class="flex items-center gap-3">
+          <span id="fc-counter" class="text-sm font-bold text-stone-700 dark:text-stone-200">1 / 20</span>
+          <button onclick="shuffleFlashcards()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-900 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Trộn thẻ
+          </button>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none">
+          <input type="checkbox" id="fc-show-furigana" onchange="renderFlashcard()" class="rounded text-aka-500 focus:ring-aka-500" />
+          <span>Hiện gợi ý Hiragana mặt trước</span>
+        </label>
+      </div>
+
+      <!-- 3D Flip Card -->
+      <div class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer" onclick="flipFlashcard()">
+        <div id="fc-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+          
+          <!-- FRONT FACE -->
+          <div class="absolute inset-0 backface-hidden bg-white dark:bg-washi-800 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-md p-6 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span id="fc-group-badge" class="px-3 py-1 rounded-xl bg-stone-100 dark:bg-stone-900 text-xs font-semibold text-stone-500">
+                Bài 26
+              </span>
+              <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                <button onclick="speakFlashcardWord()" class="p-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-900 text-ai-600 dark:text-sky-400" title="Phát âm">
+                  <i data-lucide="volume-2" class="w-5 h-5"></i>
+                </button>
+                <button onclick="toggleCurrentStar('fc')" id="fc-star-btn" class="p-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-900" title="Đánh dấu sao">
+                  <i data-lucide="star" class="w-5 h-5"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="text-center my-auto">
+              <p id="fc-front-kana" class="font-jp text-lg text-aka-500 font-medium mb-2 opacity-0 transition-opacity">みる</p>
+              <h2 id="fc-front-kanji" class="font-serifjp text-5xl sm:text-6xl font-bold text-stone-900 dark:text-white tracking-wide">
+                診る
+              </h2>
+            </div>
+
+            <div class="text-center text-xs text-stone-400 flex items-center justify-center gap-1.5">
+              <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Chạm vào thẻ để lật xem nghĩa & Hán Việt
+            </div>
+          </div>
+
+          <!-- BACK FACE -->
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-white to-stone-50 dark:from-washi-800 dark:to-stone-900 rounded-3xl border-2 border-aka-500/30 shadow-md p-5 sm:p-6 flex flex-col justify-between overflow-y-auto">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-aka-500">Chi tiết từ vựng & Âm đọc</span>
+              <button onclick="event.stopPropagation(); speakFlashcardWord()" class="p-2 rounded-xl bg-ai-500/10 text-ai-600 dark:text-sky-400">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="text-center my-auto space-y-2">
+              <div id="fc-back-kanji" class="font-serifjp text-3xl font-bold text-stone-800 dark:text-stone-100">診る</div>
+              <div id="fc-back-kana" class="font-jp text-xl font-bold text-aka-500">みる</div>
+              <div>
+                <span class="px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-widest">
+                  HÁN VIỆT: <span id="fc-back-hanviet">CHẨN</span>
+                </span>
+              </div>
+              <p id="fc-back-meaning" class="text-lg font-bold text-stone-900 dark:text-white">
+                Xem, khám bệnh
+              </p>
+
+              <!-- Per-Kanji On'yomi & Kun'yomi Breakdown on Flashcard Back -->
+              <div id="fc-kanji-breakdown" class="mt-2 pt-2 border-t border-stone-200/70 dark:border-stone-800 flex flex-wrap justify-center gap-2 text-left">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+
+            <div class="flex justify-center pt-2" onclick="event.stopPropagation()">
+              <button onclick="jumpToWritingFromFC()" class="px-4 py-1.5 rounded-xl bg-stone-200/70 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Luyện viết từ này
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Flashcard Action Controls -->
+      <div class="grid grid-cols-3 gap-3">
+        <button onclick="prevFlashcard()" class="py-3 px-4 rounded-2xl bg-white dark:bg-washi-800 border border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-900 text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Trước
+        </button>
+        <button onclick="markFlashcardAndNext(true)" class="py-3 px-4 rounded-2xl bg-matcha-500 hover:bg-matcha-600 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors">
+          <i data-lucide="check-circle" class="w-4 h-4"></i> Đã thuộc
+        </button>
+        <button onclick="nextFlashcard()" class="py-3 px-4 rounded-2xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 hover:opacity-90 text-sm font-semibold flex items-center justify-center gap-2 transition-opacity">
+          Tiếp theo <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEW 4: INTERACTIVE MULTI-MODE QUIZ        -->
+    <!-- ========================================== -->
+    <div id="view-quiz" class="view-section hidden max-w-3xl mx-auto space-y-5">
+      
+      <!-- Top Quick-Config Bar (Always accessible so user can switch mode/count anytime) -->
+      <div class="bg-white dark:bg-washi-800 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-aka-500/10 text-aka-500 flex items-center justify-center">
+              <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h2 class="text-sm font-bold text-stone-900 dark:text-white">Luyện tập Trắc nghiệm JLPT N4</h2>
+              <p class="text-[11px] text-stone-500 dark:text-stone-400">
+                Nguồn câu hỏi: <span id="quiz-pool-count" class="font-bold text-stone-800 dark:text-stone-200">0</span> mục từ • Phím tắt: <kbd class="px-1 py-0.5 bg-stone-100 dark:bg-stone-900 rounded border border-stone-300 dark:border-stone-700 text-[10px]">1-4</kbd> chọn, <kbd class="px-1 py-0.5 bg-stone-100 dark:bg-stone-900 rounded border border-stone-300 dark:border-stone-700 text-[10px]">Enter</kbd> tiếp
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select id="quiz-length-select" onchange="selectQuizLength(this.value === 'all' ? 'all' : parseInt(this.value, 10)); startQuiz();" class="bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-aka-500">
+              <option value="10" selected>10 câu hỏi</option>
+              <option value="20">20 câu hỏi</option>
+              <option value="30">30 câu hỏi</option>
+              <option value="all">Tất cả trong nhóm</option>
+            </select>
+            <button onclick="startQuiz()" class="px-3.5 py-2 rounded-xl bg-aka-500 hover:bg-aka-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tạo đề mới
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Quiz Modes Selector Pills -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+          <button onclick="selectQuizType('kanji-to-meaning'); startQuiz();" id="qtype-kanji-to-meaning" class="qtype-btn p-2.5 rounded-xl border-2 text-left transition-all">
+            <div class="font-bold text-xs">1. Kanji → Nghĩa</div>
+            <div class="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5 truncate">Nhìn chữ chọn nghĩa Việt</div>
+          </button>
+          <button onclick="selectQuizType('kanji-to-kana'); startQuiz();" id="qtype-kanji-to-kana" class="qtype-btn p-2.5 rounded-xl border-2 text-left transition-all">
+            <div class="font-bold text-xs">2. Kanji → Hiragana</div>
+            <div class="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5 truncate">Chọn cách đọc đúng</div>
+          </button>
+          <button onclick="selectQuizType('meaning-to-kanji'); startQuiz();" id="qtype-meaning-to-kanji" class="qtype-btn p-2.5 rounded-xl border-2 text-left transition-all">
+            <div class="font-bold text-xs">3. Nghĩa → Kanji</div>
+            <div class="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5 truncate">Đọc nghĩa chọn mặt chữ</div>
+          </button>
+          <button onclick="selectQuizType('on-kun-quiz'); startQuiz();" id="qtype-on-kun-quiz" class="qtype-btn p-2.5 rounded-xl border-2 text-left transition-all">
+            <div class="font-bold text-xs flex items-center gap-1">
+              <span>4. Âm On / Kun</span>
+              <span class="text-[9px] px-1 py-0.2 rounded bg-aka-500 text-white font-bold">N4</span>
+            </div>
+            <div class="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5 truncate">Katakana & Hiragana</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Quiz Card -->
+      <div id="quiz-active" class="bg-white dark:bg-washi-800 rounded-3xl border border-stone-200 dark:border-stone-800 p-5 sm:p-8 shadow-sm space-y-6">
+        <!-- Progress & Score Header -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="quiz-q-number" class="px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-900 text-stone-700 dark:text-stone-200">Câu 1 / 10</span>
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1 text-amber-500" title="Chuỗi trả lời đúng liên tiếp">
+                <i data-lucide="flame" class="w-4 h-4 fill-amber-500"></i> Combo: <span id="quiz-streak">0</span>
+              </span>
+              <span class="flex items-center gap-1 text-matcha-600 dark:text-emerald-400">
+                <i data-lucide="award" class="w-4 h-4"></i> Điểm: <span id="quiz-score">0</span>
+              </span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-stone-100 dark:bg-stone-900 rounded-full overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-aka-500 transition-all duration-300 rounded-full" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <!-- Question Prompt Box -->
+        <div class="text-center py-6 px-4 rounded-2xl bg-washi-50 dark:bg-stone-900/80 border border-stone-200/70 dark:border-stone-800">
+          <p id="quiz-prompt-label" class="text-xs font-bold uppercase tracking-wider text-aka-500 mb-3">
+            Chọn nghĩa & âm Hán Việt đúng
+          </p>
+          <div class="flex items-center justify-center gap-3">
+            <h3 id="quiz-question-text" class="font-serifjp text-4xl sm:text-5xl font-bold text-stone-900 dark:text-white">
+              診る
+            </h3>
+            <button id="quiz-audio-btn" onclick="speakQuizWord()" class="p-2.5 rounded-full bg-ai-500/10 hover:bg-ai-500/20 text-ai-600 dark:text-sky-400 transition-colors" title="Nghe phát âm tiếng Nhật">
+              <i data-lucide="volume-2" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <p id="quiz-hint-text" class="text-xs font-medium text-stone-500 dark:text-stone-400 mt-2.5 min-h-[1rem]"></p>
+        </div>
+
+        <!-- 4 Multiple Choice Options -->
+        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Detailed Explanation Box (Shown after answering) -->
+        <div id="quiz-explanation" class="hidden p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div id="quiz-exp-status" class="text-xs font-bold uppercase tracking-wider"></div>
+            <div id="quiz-exp-detail" class="text-sm text-stone-700 dark:text-stone-200"></div>
+          </div>
+          <button onclick="nextQuizQuestion()" id="quiz-next-btn" class="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-stone-200 text-white dark:text-stone-900 text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 transition-colors">
+            <span>Câu tiếp theo</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz Result Summary Screen -->
+      <div id="quiz-result" class="hidden bg-white dark:bg-washi-800 rounded-3xl border border-stone-200 dark:border-stone-800 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="text-center space-y-2">
+          <div class="w-16 h-16 rounded-2xl bg-matcha-500/15 text-matcha-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
+            <i data-lucide="trophy" class="w-8 h-8"></i>
+          </div>
+          <h3 class="text-xl font-bold text-stone-900 dark:text-white">Hoàn thành bài kiểm tra!</h3>
+          <p class="text-xs text-stone-500 dark:text-stone-400">Kết quả luyện tập JLPT N4 của bạn</p>
+          <div id="quiz-final-score" class="text-4xl font-extrabold text-aka-500 pt-1">8 / 10</div>
+          <p id="quiz-final-percent" class="text-xs font-semibold text-stone-500 dark:text-stone-400">Độ chính xác: 80%</p>
+        </div>
+
+        <!-- Wrong Answers Review List -->
+        <div id="quiz-wrong-section" class="space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Các câu cần ôn tập lại:</div>
+          <div id="quiz-wrong-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Result Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 pt-2">
+          <button id="quiz-retry-wrong-btn" onclick="retryWrongQuestions()" class="w-full sm:flex-1 py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Làm lại các câu sai
+          </button>
+          <button onclick="startQuiz()" class="w-full sm:flex-1 py-3 px-4 rounded-2xl bg-aka-500 hover:bg-aka-600 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Tạo đề mới
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Kanji Detail Modal (Triggered when clicking any Kanji badge) -->
+  <div id="kanji-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4" onclick="closeKanjiModal()">
+    <div class="bg-white dark:bg-washi-800 rounded-3xl border border-stone-200 dark:border-stone-700 max-w-md w-full p-6 shadow-xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between">
+        <div class="flex items-center gap-4">
+          <div id="modal-kanji-char" class="w-16 h-16 rounded-2xl bg-aka-500/10 border border-aka-500/30 text-aka-600 dark:text-red-400 font-serifjp text-4xl font-bold flex items-center justify-center">
+            診
+          </div>
+          <div>
+            <span id="modal-kanji-hv" class="px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">CHẨN</span>
+            <h3 id="modal-kanji-meaning" class="text-lg font-bold mt-1 text-stone-900 dark:text-white">Khám bệnh, xem xét</h3>
+          </div>
+        </div>
+        <button onclick="closeKanjiModal()" class="p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-900 text-stone-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2.5">
+        <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Âm On (音読み)</div>
+            <div id="modal-kanji-on" class="font-jp text-base font-bold text-stone-900 dark:text-white mt-0.5">シン</div>
+          </div>
+          <button onclick="speakKanjiReading('on')" class="p-2 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/25" title="Nghe âm On">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Âm Kun (訓読み)</div>
+            <div id="modal-kanji-kun" class="font-jp text-base font-bold text-stone-900 dark:text-white mt-0.5">み.る</div>
+          </div>
+          <button onclick="speakKanjiReading('kun')" class="p-2 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-500/25" title="Nghe âm Kun">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Từ vựng N4 chứa chữ Hán này:</div>
+        <div id="modal-related-words" class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+          <!-- Related words list -->
+        </div>
+      </div>
+
+      <button id="modal-write-btn" class="w-full py-3 rounded-2xl bg-aka-500 hover:bg-aka-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors">
+        <i data-lucide="pen-tool" class="w-4 h-4"></i> Luyện viết chữ <span id="modal-btn-char">診</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-none">
+    <i data-lucide="info" class="w-4 h-4 text-aka-500"></i>
+    <span id="toast-msg">Thông báo</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1A. COMPREHENSIVE KANJI DICTIONARY (ON'YOMI & KUN'YOMI FOR ALL N4 KANJI)
+    // =========================================================================
+    const KANJI_DICT = {
+      '診': { hv: 'CHẨN', on: 'シン', kun: 'み.る', meaning: 'Khám bệnh, xem xét' },
+      '探': { hv: 'THÁM', on: 'タン', kun: 'さが.す, さぐ.る', meaning: 'Tìm kiếm, thăm dò' },
+      '遅': { hv: 'TRÌ', on: 'チ', kun: 'おく.れる, おそ.い', meaning: 'Chậm trễ, muộn' },
+      '間': { hv: 'GIAN', on: 'カン, ケン', kun: 'あいだ, ま', meaning: 'Khoảng giữa, thời gian' },
+      '合': { hv: 'HỢP', on: 'ゴウ, ガッ, カッ', kun: 'あ.う, あ.わせる', meaning: 'Hợp nhau, vừa vặn' },
+      '参': { hv: 'THAM', on: 'サン', kun: 'まい.る', meaning: 'Tham gia, đến (khiêm nhường)' },
+      '加': { hv: 'GIA', on: 'カ', kun: 'くわ.える, くわ.わる', meaning: 'Thêm vào, gia nhập' },
+      '申': { hv: 'THÂN', on: 'シン', kun: 'もう.す', meaning: 'Nói, thưa, trình bày' },
+      '込': { hv: 'NHẬP', on: '—', kun: 'こ.む, こ.める', meaning: 'Đông đúc, cho vào' },
+      '都': { hv: 'ĐÔ', on: 'ト, ツ', kun: 'みやこ', meaning: 'Đô thị, kinh đô' },
+      '良': { hv: 'LƯƠNG', on: 'リョウ', kun: 'よ.い, い.い', meaning: 'Tốt, lương thiện' },
+      '悪': { hv: 'ÁC', on: 'アク, オ', kun: 'わる.い', meaning: 'Xấu, ác' },
+      '気': { hv: 'KHÍ', on: 'キ, ケ', kun: 'いき', meaning: 'Khí chất, tinh thần' },
+      '分': { hv: 'PHÂN', on: 'ブン, フン, ブ', kun: 'わ.ける, わ.かる', meaning: 'Phân chia, hiểu, phút' },
+      '新': { hv: 'TÂN', on: 'シン', kun: 'あたら.しい, あら.た', meaning: 'Mới' },
+      '聞': { hv: 'VĂN', on: 'ブン, モン', kun: 'き.く, き.こえる', meaning: 'Nghe, hỏi' },
+      '社': { hv: 'XÃ', on: 'シャ', kun: 'やしろ', meaning: 'Công ty, xã hội, đền' },
+      '柔': { hv: 'NHU', on: 'ジュウ, ニュウ', kun: 'やわ.らかい', meaning: 'Mềm dẻo, nhu hòa' },
+      '道': { hv: 'ĐẠO', on: 'ドウ, トウ', kun: 'みち', meaning: 'Con đường, đạo lý' },
+      '運': { hv: 'VẬN', on: 'ウン', kun: 'はこ.ぶ', meaning: 'Vận chuyển, vận mệnh' },
+      '動': { hv: 'ĐỘNG', on: 'ドウ', kun: 'うご.く, うご.かす', meaning: 'Chuyển động' },
+      '会': { hv: 'HỘI', on: 'カイ, エ', kun: 'あ.う', meaning: 'Gặp gỡ, hội họp' },
+      '場': { hv: 'TRƯỜNG', on: 'ジョウ', kun: 'ば', meaning: 'Địa điểm, nơi chốn' },
+      '所': { hv: 'SỞ', on: 'ショ', kun: 'ところ', meaning: 'Nơi, chỗ' },
+      '直': { hv: 'TRỰC', on: 'チョク, ジキ', kun: 'なお.す, ただ.ちに', meaning: 'Thẳng, sửa chữa, ngay' },
+      '接': { hv: 'TIẾP', on: 'セツ', kun: 'つ.ぐ', meaning: 'Tiếp xúc, nối tiếp' },
+      '片': { hv: 'PHIẾN', on: 'ヘン', kun: 'かた', meaning: 'Một phía, mảnh' },
+      '付': { hv: 'PHÓ', on: 'フ', kun: 'つ.ける, つ.く', meaning: 'Gắn vào, đính kèm' },
+      '出': { hv: 'XUẤT', on: 'シュツ, スイ', kun: 'で.る, だ.す', meaning: 'Ra ngoài, đưa ra' },
+      '燃': { hv: 'NHIÊN', on: 'ネン', kun: 'も.える, も.やす', meaning: 'Đốt cháy' },
+      '置': { hv: 'TRÍ', on: 'チ', kun: 'お.く', meaning: 'Đặt, để' },
+      '横': { hv: 'HOÀNH', on: 'オウ', kun: 'よこ', meaning: 'Chiều ngang, bên cạnh' },
+      '瓶': { hv: 'BÌNH', on: 'ビン', kun: 'かめ', meaning: 'Cái chai, bình' },
+      '缶': { hv: 'HẪU', on: 'カン', kun: 'かま', meaning: 'Cái lon, hộp thiếc' },
+      '湯': { hv: 'THANG', on: 'トウ', kun: 'ゆ', meaning: 'Nước nóng' },
+      '連': { hv: 'LIÊN', on: 'レン', kun: 'つら.なる, つ.れる', meaning: 'Liên kết, dẫn theo' },
+      '絡': { hv: 'LẠC', on: 'ラク', kun: 'から.む', meaning: 'Liên lạc, quấn quanh' },
+      '困': { hv: 'KHỐN', on: 'コン', kun: 'こま.る', meaning: 'Khó khăn, rắc rối' },
+      '電': { hv: 'ĐIỆN', on: 'デン', kun: '—', meaning: 'Điện' },
+      '子': { hv: 'TỬ', on: 'シ, ス', kun: 'こ', meaning: 'Đứa trẻ, con' },
+      '宇': { hv: 'VŨ', on: 'ウ', kun: '—', meaning: 'Mái nhà, vũ trụ' },
+      '宙': { hv: 'TRỤ', on: 'チュウ', kun: '—', meaning: 'Bầu trời, vũ trụ' },
+      '怖': { hv: 'BỐ', on: 'フ', kun: 'こわ.い', meaning: 'Sợ hãi' },
+      '船': { hv: 'THUYỀN', on: 'セン', kun: 'ふね, ふな', meaning: 'Con tàu, thuyền' },
+      '飛': { hv: 'PHI', on: 'ヒ', kun: 'と.ぶ, と.ばす', meaning: 'Bay' },
+      '行': { hv: 'HÀNH', on: 'コウ, ギョウ, アン', kun: 'い.く, ゆ.く, おこな.う', meaning: 'Đi, tiến hành' },
+      '士': { hv: 'SĨ', on: 'シ', kun: '—', meaning: 'Kẻ sĩ, chuyên gia' },
+      '飼': { hv: 'TỰ', on: 'シ', kun: 'か.う', meaning: 'Nuôi (động vật)' },
+      '建': { hv: 'KIẾN', on: 'ケン, コン', kun: 'た.てる, た.つ', meaning: 'Xây dựng' },
+      '走': { hv: 'TẨU', on: 'ソウ', kun: 'はし.る', meaning: 'Chạy' },
+      '取': { hv: 'THỦ', on: 'シュ', kun: 'と.る', meaning: 'Lấy, cầm' },
+      '見': { hv: 'KIẾN', on: 'ケン', kun: 'み.る, み.える, み.せる', meaning: 'Nhìn, thấy' },
+      '開': { hv: 'KHAI', on: 'カイ', kun: 'ひら.く, あ.く, あ.ける', meaning: 'Mở ra' },
+      '鳥': { hv: 'ĐIỂU', on: 'チョウ', kun: 'とり', meaning: 'Con chim' },
+      '声': { hv: 'THANH', on: 'セイ, ショウ', kun: 'こえ', meaning: 'Giọng nói, âm thanh' },
+      '波': { hv: 'BA', on: 'ハ', kun: 'なみ', meaning: 'Con sóng' },
+      '花': { hv: 'HOA', on: 'カ', kun: 'はな', meaning: 'Bông hoa' },
+      '火': { hv: 'HỎA', on: 'カ', kun: 'ひ', meaning: 'Lửa' },
+      '景': { hv: 'CẢNH', on: 'ケイ', kun: '—', meaning: 'Phong cảnh' },
+      '色': { hv: 'SẮC', on: 'ショク, シキ', kun: 'いろ', meaning: 'Màu sắc' },
+      '昼': { hv: 'TRÚ', on: 'チュウ', kun: 'ひる', meaning: 'Buổi trưa, ban ngày' },
+      '昔': { hv: 'TÍCH', on: 'セキ, シャク', kun: 'むかし', meaning: 'Ngày xưa' },
+      '具': { hv: 'CỤ', on: 'グ', kun: 'そな.える', meaning: 'Công cụ, đầy đủ' },
+      '自': { hv: 'TỰ', on: 'ジ, シ', kun: 'みずか.ら', meaning: 'Tự mình' },
+      '販': { hv: 'PHIẾN', on: 'ハン', kun: '—', meaning: 'Buôn bán' },
+      '売': { hv: 'MẠI', on: 'バイ', kun: 'う.る, う.れる', meaning: 'Bán' },
+      '機': { hv: 'CƠ', on: 'キ', kun: 'はた', meaning: 'Máy móc, cơ hội' },
+      '通': { hv: 'THÔNG', on: 'ツウ, ツ', kun: 'とお.る, かよ.う', meaning: 'Thông qua, đi lại' },
+      '信': { hv: 'TÍN', on: 'シン', kun: '—', meaning: 'Tin tưởng, thư tín' },
+      '台': { hv: 'ĐÀI', on: 'ダイ, タイ', kun: '—', meaning: 'Bệ, đài, cái' },
+      '教': { hv: 'GIÁO', on: 'キョウ', kun: 'おし.える, おそ.わる', meaning: 'Dạy học' },
+      '室': { hv: 'THẤT', on: 'シツ', kun: 'むろ', meaning: 'Căn phòng' },
+      '他': { hv: 'THA', on: 'タ', kun: 'ほか', meaning: 'Khác' },
+      '殆': { hv: 'ĐÃI', on: 'タイ', kun: 'ほとん.ど', meaning: 'Hầu như, suýt' },
+      '日': { hv: 'NHẬT', on: 'ニチ, ジツ', kun: 'ひ, か', meaning: 'Ngày, mặt trời' },
+      '曜': { hv: 'DIỆU', on: 'ヨウ', kun: '—', meaning: 'Ngày trong tuần' },
+      '大': { hv: 'ĐẠI', on: 'ダイ, タイ', kun: 'おお.きい', meaning: 'To lớn' },
+      '工': { hv: 'CÔNG', on: 'コウ, ク', kun: '—', meaning: 'Công việc, thợ' },
+      '本': { hv: 'BẢN', on: 'ホン', kun: 'もと', meaning: 'Sách, gốc' },
+      '棚': { hv: 'BẰNG', on: 'ホウ', kun: 'たな', meaning: 'Cái giá, kệ' },
+      '夢': { hv: 'MỘNG', on: 'ム', kun: 'ゆめ', meaning: 'Giấc mơ' },
+      '素': { hv: 'TỐ', on: 'ソ, ス', kun: 'もと', meaning: 'Chất liệu, mộc mạc' },
+      '晴': { hv: 'TÌNH', on: 'セイ', kun: 'は.れる, は.らす', meaning: 'Nắng, quang đãng' },
+      '供': { hv: 'CUNG', on: 'キョウ, ク', kun: 'そな.える, とも', meaning: 'Cung cấp, trẻ em' },
+      '達': { hv: 'ĐẠT', on: 'タツ', kun: 'たち', meaning: 'Đạt tới, số nhiều' },
+      '好': { hv: 'HẢO', on: 'コウ', kun: 'す.く, この.む, よ.い', meaning: 'Thích, tốt' },
+      '漫': { hv: 'MẠN', on: 'マン', kun: '—', meaning: 'Lan tràn, truyện tranh' },
+      '画': { hv: 'HỌA', on: 'ガ, カク', kun: 'えが.く', meaning: 'Bức tranh, vẽ' },
+      '主': { hv: 'CHỦ', on: 'シュ, ス', kun: 'ぬし, おも', meaning: 'Chủ nhân, chính' },
+      '人': { hv: 'NHÂN', on: 'ジン, ニン', kun: 'ひと', meaning: 'Con người' },
+      '公': { hv: 'CÔNG', on: 'コウ', kun: 'おおやけ', meaning: 'Công cộng' },
+      '形': { hv: 'HÌNH', on: 'ケイ, ギョウ', kun: 'かた, かたち', meaning: 'Hình dạng' },
+      '不': { hv: 'BẤT', on: 'フ, ブ', kun: '—', meaning: 'Không' },
+      '思': { hv: 'TƯ', on: 'シ', kun: 'おも.う', meaning: 'Suy nghĩ' },
+      '議': { hv: 'NGHỊ', on: 'ギ', kun: '—', meaning: 'Bàn bạc, nghị luận' },
+      '例': { hv: 'LỆ', on: 'レイ', kun: 'たと.える', meaning: 'Ví dụ, thông lệ' },
+      '由': { hv: 'DO', on: 'ユ, ユウ, ユイ', kun: 'よし', meaning: 'Lý do, tự do' },
+      '空': { hv: 'KHÔNG', on: 'クウ', kun: 'そら, あ.く, から', meaning: 'Bầu trời, trống rỗng' },
+      '将': { hv: 'TƯƠNG', on: 'ショウ', kun: '—', meaning: 'Tương lai, tướng' },
+      '来': { hv: 'LAI', on: 'ライ', kun: 'く.る, きた.る', meaning: 'Đến, tương lai' },
+      '踊': { hv: 'DƯỢC', on: 'ヨウ', kun: 'おど.る', meaning: 'Nhảy múa' },
+      '噛': { hv: 'GIẢO', on: 'コウ', kun: 'か.む', meaning: 'Cắn, nhai' },
+      '選': { hv: 'TUYỂN', on: 'セン', kun: 'えら.ぶ', meaning: 'Lựa chọn' },
+      '違': { hv: 'VI', on: 'イ', kun: 'ちが.う, ちが.える', meaning: 'Khác biệt, sai' },
+      '真': { hv: 'CHÂN', on: 'シン', kun: 'ま, まこと', meaning: 'Chân thật' },
+      '面': { hv: 'DIỆN', on: 'メン', kun: 'おも, おもて, つら', meaning: 'Bề mặt, khuôn mặt' },
+      '目': { hv: 'MỤC', on: 'モク, ボク', kun: 'め, ま', meaning: 'Con mắt' },
+      '熱': { hv: 'NHIỆT', on: 'ネツ', kun: 'あつ.い', meaning: 'Nóng, nhiệt huyết' },
+      '心': { hv: 'TÂM', on: 'シン', kun: 'こころ', meaning: 'Trái tim, tấm lòng' },
+      '優': { hv: 'ƯU', on: 'ユウ', kun: 'やさ.しい, すぐ.れる', meaning: 'Hiền lành, ưu tú' },
+      '偉': { hv: 'VĨ', on: 'イ', kun: 'えら.い', meaning: 'Vĩ đại, tài giỏi' },
+      '習': { hv: 'TẬP', on: 'シュウ', kun: 'なら.う', meaning: 'Học tập' },
+      '慣': { hv: 'QUÁN', on: 'カン', kun: 'な.れる, な.らす', meaning: 'Quen thuộc' },
+      '経': { hv: 'KINH', on: 'ケイ, キョウ', kun: 'へ.る, た.つ', meaning: 'Trải qua, kinh tế' },
+      '験': { hv: 'NGHIỆM', on: 'ケン, ゲン', kun: '—', meaning: 'Kiểm nghiệm, thử' },
+      '力': { hv: 'LỰC', on: 'リョク, リキ', kun: 'ちから', meaning: 'Sức mạnh' },
+      '味': { hv: 'VỊ', on: 'ミ', kun: 'あじ, あじ.わう', meaning: 'Mùi vị' },
+      '品': { hv: 'PHẨM', on: 'ヒン', kun: 'しな', meaning: 'Sản phẩm, hàng hóa' },
+      '物': { hv: 'VẬT', on: 'ブツ, モツ', kun: 'もの', meaning: 'Đồ vật' },
+      '値': { hv: 'TRỊ', on: 'チ', kun: 'ね, あたい', meaning: 'Giá trị, giá cả' },
+      '段': { hv: 'ĐOẠN', on: 'ダン', kun: '—', meaning: 'Bậc, giai đoạn' },
+      '給': { hv: 'CẤP', on: 'キュウ', kun: '—', meaning: 'Cung cấp, lương' },
+      '料': { hv: 'LIỆU', on: 'リョウ', kun: '—', meaning: 'Nguyên liệu, phí' },
+      '番': { hv: 'PHIÊN', on: 'バン', kun: '—', meaning: 'Số thứ tự, lượt' },
+      '組': { hv: 'TỔ', on: 'ソ', kun: 'く.む, くみ', meaning: 'Nhóm, lắp ráp' },
+      '小': { hv: 'TIỂU', on: 'ショウ', kun: 'ちい.さい, こ, お', meaning: 'Nhỏ bé' },
+      '説': { hv: 'THUYẾT', on: 'セツ, ゼイ', kun: 'と.く', meaning: 'Giải thích, thuyết' },
+      '家': { hv: 'GIA', on: 'カ, ケ', kun: 'いえ, や, うち', meaning: 'Ngôi nhà, chuyên gia' },
+      '歌': { hv: 'CA', on: 'カ', kun: 'うた, うた.う', meaning: 'Bài hát, ca hát' },
+      '手': { hv: 'THỦ', on: 'シュ', kun: 'て', meaning: 'Bàn tay' },
+      '管': { hv: 'QUẢN', on: 'カン', kun: 'くだ', meaning: 'Quản lý, ống' },
+      '理': { hv: 'LÝ', on: 'リ', kun: '—', meaning: 'Lý lẽ, xử lý' },
+      '息': { hv: 'TỨC', on: 'ソク', kun: 'いき', meaning: 'Hơi thở, con trai' },
+      '娘': { hv: 'NƯƠNG', on: 'ジョウ', kun: 'むすめ', meaning: 'Con gái' },
+      '暫': { hv: 'TẠM', on: 'ザン', kun: 'しばら.く', meaning: 'Tạm thời, một lát' },
+      '抵': { hv: 'ĐỂ', on: 'テイ', kun: '—', meaning: 'Chống lại, đại để' },
+      '話': { hv: 'THOẠI', on: 'ワ', kun: 'はな.す, はなし', meaning: 'Nói chuyện' },
+      '知': { hv: 'TRI', on: 'チ', kun: 'し.る', meaning: 'Biết' },
+      '体': { hv: 'THỂ', on: 'タイ, テイ', kun: 'からだ', meaning: 'Cơ thể' },
+      '育': { hv: 'DỤC', on: 'イク', kun: 'そだ.つ, そだ.てる', meaning: 'Nuôi dưỡng, giáo dục' },
+      '館': { hv: 'QUÁN', on: 'カン', kun: 'やかた', meaning: 'Tòa nhà, hội quán' },
+      '無': { hv: 'VÔ', on: 'ム, ブ', kun: 'な.い', meaning: 'Không có' },
+      '閉': { hv: 'BẾ', on: 'ヘイ', kun: 'し.まる, し.める, と.じる', meaning: 'Đóng lại' },
+      '消': { hv: 'TIÊU', on: 'ショウ', kun: 'き.える, け.す', meaning: 'Tắt, xóa bỏ' },
+      '壊': { hv: 'HOẠI', on: 'カイ', kun: 'こわ.す, こわ.れる', meaning: 'Phá hỏng' },
+      '割': { hv: 'CÁT', on: 'カツ', kun: 'わ.る, わ.れる', meaning: 'Chia, làm vỡ' },
+      '折': { hv: 'TRIẾT', on: 'セツ', kun: 'お.る, お.れる', meaning: 'Bẻ gãy, gấp' },
+      '破': { hv: 'PHÁ', on: 'ハ', kun: 'やぶ.る, やぶ.れる', meaning: 'Làm rách, phá vỡ' },
+      '汚': { hv: 'Ô', on: 'オ', kun: 'よご.れる, きたな.い', meaning: 'Bẩn, ô nhiễm' },
+      '外': { hv: 'NGOẠI', on: 'ガイ, ゲ', kun: 'そと, ほか, はず.れる', meaning: 'Bên ngoài' },
+      '止': { hv: 'CHỈ', on: 'シ', kun: 'と.まる, と.める', meaning: 'Dừng lại' },
+      '落': { hv: 'LẠC', on: 'ラク', kun: 'お.ちる, お.とす', meaning: 'Rơi, rụng' },
+      '掛': { hv: 'QUẢI', on: 'カイ', kun: 'か.ける, か.かる', meaning: 'Treo, mắc' },
+      '皿': { hv: 'MÃNH', on: 'ベイ', kun: 'さら', meaning: 'Cái đĩa' },
+      '茶': { hv: 'TRÀ', on: 'チャ, サ', kun: '—', meaning: 'Trà' },
+      '碗': { hv: 'OẢN', on: 'ワン', kun: '—', meaning: 'Cái bát' },
+      '袋': { hv: 'ĐẠI', on: 'タイ', kun: 'ふくろ', meaning: 'Cái túi' },
+      '財': { hv: 'TÀI', on: 'ザイ, サイ', kun: '—', meaning: 'Tài sản, tiền bạc' },
+      '布': { hv: 'BỐ', on: 'フ', kun: 'ぬの', meaning: 'Vải vóc' },
+      '枝': { hv: 'CHI', on: 'シ', kun: 'えだ', meaning: 'Cành cây' },
+      '駅': { hv: 'DỊCH', on: 'エキ', kun: '—', meaning: 'Nhà ga' },
+      '員': { hv: 'VIÊN', on: 'イン', kun: '—', meaning: 'Nhân viên, thành viên' },
+      '忘': { hv: 'VONG', on: 'ボウ', kun: 'わす.れる', meaning: 'Quên' },
+      '網': { hv: 'VÕNG', on: 'モウ', kun: 'あみ', meaning: 'Cái lưới' },
+      '確': { hv: 'XÁC', on: 'カク', kun: 'たし.か, たし.かめる', meaning: 'Chắc chắn, xác nhận' },
+      '地': { hv: 'ĐỊA', on: 'チ, ジ', kun: '—', meaning: 'Mặt đất' },
+      '震': { hv: 'CHẤN', on: 'シン', kun: 'ふる.う, ふる.える', meaning: 'Rung chuyển' },
+      '壁': { hv: 'BÍCH', on: 'ヘキ', kun: 'かべ', meaning: 'Bức tường' },
+      '針': { hv: 'CHÂM', on: 'シン', kun: 'はり', meaning: 'Cây kim' },
+      '指': { hv: 'CHỈ', on: 'シ', kun: 'ゆび, さ.す', meaning: 'Ngón tay, chỉ trỏ' },
+      '倒': { hv: 'ĐẢO', on: 'トウ', kun: 'たお.れる, たお.す', meaning: 'Đổ ngã' },
+      '貼': { hv: 'THIẾP', on: 'チョウ', kun: 'は.る', meaning: 'Dán lên' },
+      '飾': { hv: 'SỨC', on: 'ショク', kun: 'かざ.る', meaning: 'Trang trí' },
+      '並': { hv: 'TỊNH', on: 'ヘイ', kun: 'な.べる, なら.ぶ', meaning: 'Xếp hàng' },
+      '植': { hv: 'THỰC', on: 'ショク', kun: 'う.える', meaning: 'Trồng cây' },
+      '戻': { hv: 'LỆ', on: 'レイ', kun: 'もど.す, もど.る', meaning: 'Quay lại, trả về' },
+      '纏': { hv: 'TRIỀN', on: 'テン', kun: 'まと.める, まと.まる', meaning: 'Tóm lại, quấn' },
+      '決': { hv: 'QUYẾT', on: 'ケツ', kun: 'き.める, き.まる', meaning: 'Quyết định' },
+      '相': { hv: 'TƯƠNG', on: 'ソウ, ショウ', kun: 'あい', meaning: 'Lẫn nhau, tướng mạo' },
+      '談': { hv: 'ĐÀM', on: 'ダン', kun: '—', meaning: 'Bàn bạc, trò chuyện' },
+      '予': { hv: 'DỰ', on: 'ヨ', kun: 'あらかじ.め', meaning: 'Trước, dự tính' },
+      '復': { hv: 'PHỤC', on: 'フク', kun: '—', meaning: 'Ôn lại, khôi phục' },
+      '授': { hv: 'THỤ', on: 'ジュ', kun: 'さず.ける', meaning: 'Trao cho, giảng dạy' },
+      '業': { hv: 'NGHIỆP', on: 'ギョウ, ゴウ', kun: 'わざ', meaning: 'Công việc, nghề nghiệp' },
+      '講': { hv: 'GIẢNG', on: 'コウ', kun: '—', meaning: 'Giảng giải' },
+      '義': { hv: 'NGHĨA', on: 'ギ', kun: '—', meaning: 'Ý nghĩa, chính nghĩa' },
+      '定': { hv: 'ĐỊNH', on: 'テイ, ジョウ', kun: 'さだ.める', meaning: 'Quyết định, ổn định' },
+      '案': { hv: 'ÁN', on: 'アン', kun: '—', meaning: 'Phương án, hướng dẫn' },
+      '内': { hv: 'NỘI', on: 'ナイ, ダイ', kun: 'うち', meaning: 'Bên trong' },
+      '書': { hv: 'THƯ', on: 'ショ', kun: 'か.く', meaning: 'Viết, sách' },
+      '鏡': { hv: 'KÍNH', on: 'キョウ', kun: 'かがみ', meaning: 'Cái gương' },
+      '引': { hv: 'DẪN', on: 'イン', kun: 'ひ.く, ひ.ける', meaning: 'Kéo, thu hút' },
+      '玄': { hv: 'HUYỀN', on: 'ゲン', kun: '—', meaning: 'Sâu xa, huyền bí' },
+      '関': { hv: 'QUAN', on: 'カン', kun: 'せき, かか.わる', meaning: 'Liên quan, cửa ải' },
+      '廊': { hv: 'LANG', on: 'ロウ', kun: '—', meaning: 'Hành lang' },
+      '下': { hv: 'HẠ', on: 'カ, ゲ', kun: 'した, さ.げる, くだ.さる', meaning: 'Phía dưới, hạ xuống' },
+      '池': { hv: 'TRÌ', on: 'チ', kun: 'いけ', meaning: 'Cái ao' },
+      '交': { hv: 'GIAO', on: 'コウ', kun: 'まじ.わる, か.う', meaning: 'Giao lưu, trao đổi' },
+      '表': { hv: 'BIỂU', on: 'ヒョウ', kun: 'おもて, あらわ.す', meaning: 'Bề mặt, biểu thị' },
+      '希': { hv: 'HY', on: 'キ', kun: 'まれ', meaning: 'Hy vọng, hiếm' },
+      '望': { hv: 'VỌNG', on: 'ボウ, モウ', kun: 'のぞ.む', meaning: 'Mong muốn, ngắm' },
+      '丸': { hv: 'HOÀN', on: 'ガン', kun: 'まる, まる.い', meaning: 'Tròn, viên' },
+      '球': { hv: 'CẦU', on: 'キュウ', kun: 'たま', meaning: 'Quả cầu' },
+      '嬉': { hv: 'HỈ', on: 'キ', kun: 'うれ.しい', meaning: 'Vui mừng' },
+      '嫌': { hv: 'HIỀM', on: 'ケン, ゲン', kun: 'きら.う, いや', meaning: 'Ghét, chán' },
+      '覚': { hv: 'GIÁC', on: 'カク', kun: 'おぼ.える, さ.める', meaning: 'Nhớ, tỉnh giấc' },
+      '始': { hv: 'THỦY', on: 'シ', kun: 'はじ.める, はじ.まる', meaning: 'Bắt đầu' },
+      '続': { hv: 'TỤC', on: 'ゾク', kun: 'つづ.く, つづ.ける', meaning: 'Tiếp tục' },
+      '受': { hv: 'THỤ', on: 'ジュ', kun: 'う.ける, う.かる', meaning: 'Nhận, thi đỗ' },
+      '入': { hv: 'NHẬP', on: 'ニュウ', kun: 'はい.る, い.れる', meaning: 'Đi vào, cho vào' },
+      '学': { hv: 'HỌC', on: 'ガク', kun: 'まな.ぶ', meaning: 'Học tập' },
+      '卒': { hv: 'TỐT', on: 'ソツ', kun: '—', meaning: 'Tốt nghiệp, kết thúc' },
+      '席': { hv: 'TỊCH', on: 'セキ', kun: '—', meaning: 'Chỗ ngồi' },
+      '休': { hv: 'HƯU', on: 'キュウ', kun: 'やす.む', meaning: 'Nghỉ ngơi' },
+      '憩': { hv: 'KHẾ', on: 'ケイ', kun: 'いこ.う', meaning: 'Nghỉ giải lao' },
+      '作': { hv: 'TÁC', on: 'サク, サ', kun: 'つく.る', meaning: 'Làm, chế tạo' },
+      '文': { hv: 'VĂN', on: 'ブン, モン', kun: 'ふみ', meaning: 'Câu văn, văn học' },
+      '展': { hv: 'TRIỂN', on: 'テン', kun: '—', meaning: 'Mở rộng, triển lãm' },
+      '覧': { hv: 'LÃM', on: 'ラン', kun: '—', meaning: 'Xem xét' },
+      '結': { hv: 'KẾT', on: 'ケツ', kun: 'むす.ぶ, ゆ.う', meaning: 'Kết nối, buộc' },
+      '婚': { hv: 'HÔN', on: 'コン', kun: '—', meaning: 'Kết hôn' },
+      '式': { hv: 'THỨC', on: 'シキ', kun: '—', meaning: 'Nghi lễ, công thức' },
+      '葬': { hv: 'TÁNG', on: 'ソウ', kun: 'ほうむ.る', meaning: 'Chôn cất, tang lễ' },
+      '支': { hv: 'CHI', on: 'シ', kun: 'ささ.える', meaning: 'Chi nhánh, chống đỡ' },
+      '店': { hv: 'ĐIẾM', on: 'テン', kun: 'みせ', meaning: 'Cửa hàng' },
+      '院': { hv: 'VIỆN', on: 'イン', kun: '—', meaning: 'Học viện, bệnh viện' },
+      '園': { hv: 'VIỆN', on: 'エン', kun: 'その', meaning: 'Công viên, vườn' },
+      '温': { hv: 'ÔN', on: 'オン', kun: 'あたた.かい', meaning: 'Ấm áp' },
+      '泉': { hv: 'TUYỀN', on: 'セン', kun: 'いずみ', meaning: 'Con suối' },
+      '客': { hv: 'KHÁCH', on: 'キャク, カク', kun: '—', meaning: 'Khách hàng' },
+      '様': { hv: 'DẠNG', on: 'ヨウ', kun: 'さま', meaning: 'Ngài, dáng vẻ' },
+      '世': { hv: 'THẾ', on: 'セイ, セ', kun: 'よ', meaning: 'Thế giới, đời' },
+      '界': { hv: 'GIỚI', on: 'カイ', kun: '—', meaning: 'Ranh giới, thế giới' },
+      '中': { hv: 'TRUNG', on: 'チュウ', kun: 'なか', meaning: 'Bên trong, ở giữa' },
+      '集': { hv: 'TẬP', on: 'シュウ', kun: 'あつ.まる, あつ.める', meaning: 'Tập trung' },
+      '美': { hv: 'MỸ', on: 'ビ', kun: 'うつく.しい', meaning: 'Đẹp đẽ' },
+      '然': { hv: 'NHIÊN', on: 'ゼン, ネン', kun: '—', meaning: 'Tự nhiên' },
+      '成': { hv: 'THÀNH', on: 'セイ, ジョウ', kun: 'な.る, な.す', meaning: 'Trở thành, thành công' },
+      '功': { hv: 'CÔNG', on: 'コウ, ク', kun: '—', meaning: 'Công lao, thành tích' },
+      '失': { hv: 'THẤT', on: 'シツ', kun: 'うしな.う', meaning: 'Mất, thất bại' },
+      '敗': { hv: 'BẠI', on: 'ハイ', kun: 'やぶ.れる', meaning: 'Thua, thất bại' },
+      '格': { hv: 'CÁCH', on: 'カク, コウ', kun: '—', meaning: 'Tư cách, địa vị' },
+      '曇': { hv: 'ĐÀM', on: 'ドン', kun: 'くも.る', meaning: 'Nhiều mây, âm u' },
+      '吹': { hv: 'XUY', on: 'スイ', kun: 'ふ.く', meaning: 'Thổi' },
+      '治': { hv: 'TRỊ', on: 'ジ, チ', kun: 'なお.る, おさ.める', meaning: 'Chữa khỏi, cai trị' },
+      '冷': { hv: 'LÃNH', on: 'レイ', kun: 'つめ.たい, ひ.やす, さ.める', meaning: 'Lạnh' },
+      '配': { hv: 'PHỐI', on: 'ハイ', kun: 'くば.る', meaning: 'Phân phối, lo lắng' },
+      '十': { hv: 'THẬP', on: 'ジュウ, ジッ', kun: 'とお, と', meaning: 'Mười, đầy đủ' },
+      '可': { hv: 'KHẢ', on: 'カ', kun: '—', meaning: 'Có thể' },
+      '笑': { hv: 'TIẾU', on: 'ショウ', kun: 'わら.う, え.む', meaning: 'Cười' },
+      '煩': { hv: 'PHIỀN', on: 'ハン, ボン', kun: 'わずら.う, うるさ.い', meaning: 'Phiền phức, ồn ào' },
+      '太': { hv: 'THÁI', on: 'タイ, タ', kun: 'ふと.い, ふと.る', meaning: 'To béo, thái dương' },
+      '陽': { hv: 'DƯƠNG', on: 'ヨウ', kun: '—', meaning: 'Mặt trời, ánh sáng' },
+      '星': { hv: 'TINH', on: 'セイ, ショウ', kun: 'ほし', meaning: 'Ngôi sao' },
+      '風': { hv: 'PHONG', on: 'フウ, フ', kun: 'かぜ', meaning: 'Gió, phong cách' },
+      '水': { hv: 'THỦY', on: 'スイ', kun: 'みず', meaning: 'Nước' },
+      '今': { hv: 'KIM', on: 'コン, キン', kun: 'いま', meaning: 'Bây giờ' },
+      '夜': { hv: 'DẠ', on: 'ヤ', kun: 'よ, よる', meaning: 'Ban đêm' },
+      '夕': { hv: 'TỊCH', on: 'セキ', kun: 'ゆう', meaning: 'Buổi chiều tối' },
+      '方': { hv: 'PHƯƠNG', on: 'ホウ', kun: 'かた', meaning: 'Phương hướng, người' },
+      '元': { hv: 'NGUYÊN', on: 'ゲン, ガン', kun: 'もと', meaning: 'Gốc, khỏe mạnh' },
+      '胃': { hv: 'VỊ', on: 'イ', kun: '—', meaning: 'Dạ dày' },
+      '働': { hv: 'ĐỘNG', on: 'ドウ', kun: 'はたら.く', meaning: 'Lao động, làm việc' },
+      '宝': { hv: 'BẢO', on: 'ホウ', kun: 'たから', meaning: 'Châu báu' },
+      '当': { hv: 'ĐƯƠNG', on: 'トウ', kun: 'あ.たる, あ.てる', meaning: 'Trúng, đúng' },
+      '健': { hv: 'KIỆN', on: 'ケン', kun: 'すこ.やか', meaning: 'Khỏe mạnh' },
+      '康': { hv: 'KHANG', on: 'コウ', kun: '—', meaning: 'Bình an, khỏe' },
+      '恋': { hv: 'LUYẾN', on: 'レン', kun: 'こい, こい.しい', meaning: 'Yêu đương' },
+      '愛': { hv: 'ÁI', on: 'アイ', kun: '—', meaning: 'Tình yêu' },
+      '金': { hv: 'KIM', on: 'キン, コン', kun: 'かね, かな', meaning: 'Vàng, tiền bạc' },
+      '持': { hv: 'TRÌ', on: 'ジ', kun: 'も.つ', meaning: 'Cầm, mang, có' },
+      '逃': { hv: 'ĐÀO', on: 'トウ', kun: 'に.げる, のが.す', meaning: 'Chạy trốn' },
+      '騒': { hv: 'TAO', on: 'ソウ', kun: 'さわ.ぐ', meaning: 'Ồn ào, náo động' },
+      '諦': { hv: 'ĐẾ', on: 'テイ', kun: 'あきら.める', meaning: 'Từ bỏ, chân lý' },
+      '投': { hv: 'ĐẦU', on: 'トウ', kun: 'な.げる', meaning: 'Ném, đầu tư' },
+      '守': { hv: 'THỦ', on: 'シュ, ス', kun: 'まも.る, もり', meaning: 'Bảo vệ, tuân thủ' },
+      '上': { hv: 'THƯỢNG', on: 'ジョウ, ショウ', kun: 'うえ, あ.げる, のぼ.る', meaning: 'Phía trên, nâng lên' },
+      '伝': { hv: 'TRUYỀN', on: 'デン', kun: 'つた.える, つた.わる', meaning: 'Truyền đạt' },
+      '注': { hv: 'CHÚ', on: 'チュウ', kun: 'そそ.ぐ', meaning: 'Rót, chú ý' },
+      '意': { hv: 'Ý', on: 'イ', kun: '—', meaning: 'Ý nghĩ, ý chí' },
+      '駄': { hv: 'ĐẢ', on: 'ダ', kun: '—', meaning: 'Vô ích, thồ hàng' },
+      '洗': { hv: 'TẨY', on: 'セン', kun: 'あら.う', meaning: 'Rửa, giặt' },
+      '濯': { hv: 'TRẠC', on: 'タク', kun: '—', meaning: 'Giặt giũ' },
+      '規': { hv: 'QUY', on: 'キ', kun: '—', meaning: 'Quy định, khuôn phép' },
+      '則': { hv: 'TẮC', on: 'ソク', kun: '—', meaning: 'Quy tắc' },
+      '使': { hv: 'SỬ', on: 'シ', kun: 'つか.う', meaning: 'Sử dụng' },
+      '用': { hv: 'DỤNG', on: 'ヨウ', kun: 'もち.いる', meaning: 'Dùng, việc' },
+      '禁': { hv: 'CẤM', on: 'キン', kun: '—', meaning: 'Ngăn cấm' },
+      '立': { hv: 'LẬP', on: 'リツ, リュウ', kun: 'た.つ, た.てる', meaning: 'Đứng, thành lập' },
+      '口': { hv: 'KHẨU', on: 'コウ, ク', kun: 'くち', meaning: 'Cái miệng, cửa' },
+      '非': { hv: 'PHI', on: 'ヒ', kun: '—', meaning: 'Không phải, trái' },
+      '常': { hv: 'THƯỜNG', on: 'ジョウ', kun: 'つね', meaning: 'Thông thường' },
+      '休': { hv: 'HƯU', on: 'キュウ', kun: 'やす.む', meaning: 'Nghỉ ngơi' },
+      '営': { hv: 'DOANH', on: 'エイ', kun: 'いとな.む', meaning: 'Kinh doanh' },
+      '駐': { hv: 'TRÚ', on: 'チュウ', kun: '—', meaning: 'Đỗ xe, đồn trú' },
+      '車': { hv: 'XA', on: 'シャ', kun: 'くるま', meaning: 'Xe cộ' },
+      '反': { hv: 'PHẢN', on: 'ハン, ホン, タン', kun: 'そ.る', meaning: 'Phản đối, ngược lại' },
+      '警': { hv: 'CẢNH', on: 'ケイ', kun: '—', meaning: 'Cảnh giác, cảnh sát' },
+      '察': { hv: 'SÁT', on: 'サツ', kun: '—', meaning: 'Quan sát, điều tra' },
+      '罰': { hv: 'PHẠT', on: 'バツ, バチ', kun: '—', meaning: 'Trừng phạt' },
+      '報': { hv: 'BÁO', on: 'ホウ', kun: 'むく.いる', meaning: 'Báo tin, đền đáp' },
+      '急': { hv: 'CẤP', on: 'キュウ', kun: 'いそ.ぐ', meaning: 'Gấp gáp, khẩn cấp' },
+      '危': { hv: 'NGUY', on: 'キ', kun: 'あぶ.ない, あや.うい', meaning: 'Nguy hiểm' },
+      '篤': { hv: 'ĐỐC', on: 'トク', kun: '—', meaning: 'Nặng, chân thành' },
+      '重': { hv: 'TRỌNG', on: 'ジュウ, チョウ', kun: 'おも.い, かさ.ねる', meaning: 'Nặng, quan trọng' },
+      '病': { hv: 'BỆNH', on: 'ビョウ, ヘイ', kun: 'や.む, やまい', meaning: 'Bệnh tật' },
+      '留': { hv: 'LƯU', on: 'リュウ, ル', kun: 'と.める, と.まる', meaning: 'Ở lại, lưu giữ' },
+      '祝': { hv: 'CHÚC', on: 'シュク, シュウ', kun: 'いわ.う', meaning: 'Chúc mừng' },
+      '亡': { hv: 'VONG', on: 'ボウ, モウ', kun: 'な.くなる', meaning: 'Mất, qua đời' },
+      '悲': { hv: 'BI', on: 'ヒ', kun: 'かな.しい, かな.しむ', meaning: 'Đau buồn' },
+      '利': { hv: 'LỢI', on: 'リ', kun: 'き.く', meaning: 'Lợi ích' },
+      '磨': { hv: 'MA', on: 'マ', kun: 'みが.く', meaning: 'Mài, đánh bóng' },
+      '質': { hv: 'CHẤT', on: 'シツ, シチ', kun: '—', meaning: 'Chất lượng, hỏi' },
+      '問': { hv: 'VẤN', on: 'モン', kun: 'と.う, と.い', meaning: 'Hỏi' },
+      '細': { hv: 'TẾ', on: 'サイ', kun: 'ほそ.い, こま.かい', meaning: 'Nhỏ, mảnh, tỉ mỉ' },
+      '明': { hv: 'MINH', on: 'メイ, ミョウ', kun: 'あか.るい, あ.ける', meaning: 'Sáng sủa, rõ ràng' },
+      '矢': { hv: 'THỈ', on: 'シ', kun: 'や', meaning: 'Mũi tên' },
+      '印': { hv: 'ẤN', on: 'イン', kun: 'しるし', meaning: 'Dấu ấn' },
+      '黒': { hv: 'HẮC', on: 'コク', kun: 'くろ, くろ.い', meaning: 'Màu đen' },
+      '白': { hv: 'BẠCH', on: 'ハク, ビャク', kun: 'しろ, しろ.い', meaning: 'Màu trắng' },
+      '赤': { hv: 'XÍCH', on: 'セキ, シャク', kun: 'あか, あか.い', meaning: 'Màu đỏ' },
+      '青': { hv: 'THANH', on: 'セイ, ショウ', kun: 'あお, あお.い', meaning: 'Màu xanh' },
+      '紺': { hv: 'CÁM', on: 'コン', kun: '—', meaning: 'Xanh lam đậm' },
+      '黄': { hv: 'HOÀNG', on: 'コウ, オウ', kun: 'き', meaning: 'Màu vàng' },
+      '昨': { hv: 'TÁC', on: 'サク', kun: '—', meaning: 'Hôm qua, trước' },
+      '載': { hv: 'TẢI', on: 'サイ', kun: 'の.せる, の.る', meaning: 'Đặt lên, chuyên chở' },
+      '苦': { hv: 'KHỔ', on: 'ク', kun: 'くる.しい, にが.い', meaning: 'Đau khổ, đắng' },
+      '材': { hv: 'TÀI', on: 'ザイ', kun: '—', meaning: 'Vật liệu, tài năng' },
+      '肉': { hv: 'NHỤC', on: 'ニク', kun: '—', meaning: 'Thịt' },
+      '調': { hv: 'ĐIỀU', on: 'チョウ', kun: 'しら.べる, ととの.う', meaning: 'Điều tra, điều chỉnh' },
+      '鍋': { hv: 'OA', on: 'カ', kun: 'なべ', meaning: 'Cái nồi' },
+      '煮': { hv: 'CHỬ', on: 'シャ', kun: 'に.る, に.える', meaning: 'Nấu, ninh' },
+      '丼': { hv: 'TỈNH', on: 'トン, ドン', kun: 'どんぶり', meaning: 'Bát tô' },
+      '咲': { hv: 'TIẾU', on: 'ショウ', kun: 'さ.く', meaning: 'Nở hoa' },
+      '変': { hv: 'BIẾN', on: 'ヘン', kun: 'か.わる, か.える', meaning: 'Thay đổi, kỳ lạ' },
+      '拾': { hv: 'THẬP', on: 'シュウ, ジュウ', kun: 'ひろ.う', meaning: 'Nhặt lên' },
+      '楽': { hv: 'LẠC', on: 'ガク, ラク', kun: 'たの.しい, らく', meaning: 'Vui vẻ, thoải mái' },
+      '正': { hv: 'CHÍNH', on: 'セイ, ショウ', kun: 'ただ.しい, まさ', meaning: 'Đúng đắn, chính xác' },
+      '珍': { hv: 'TRÂN', on: 'チン', kun: 'めずら.しい', meaning: 'Quý hiếm, lạ' },
+      '島': { hv: 'ĐẢO', on: 'トウ', kun: 'しま', meaning: 'Hòn đảo' },
+      '港': { hv: 'CẢNG', on: 'コウ', kun: 'みなと', meaning: 'Bến cảng' },
+      '近': { hv: 'CẬN', on: 'キン', kun: 'ちか.い', meaning: 'Gần' },
+      '屋': { hv: 'ỐC', on: 'オク', kun: 'や', meaning: 'Mái nhà, cửa hàng' },
+      '海': { hv: 'HẢI', on: 'カイ', kun: 'うみ', meaning: 'Biển cả' },
+      '許': { hv: 'HỨA', on: 'キョ', kun: 'ゆる.す', meaning: 'Cho phép' },
+      '操': { hv: 'THAO', on: 'ソウ', kun: 'あやつ.る', meaning: 'Thao tác, điều khiển' },
+      '作': { hv: 'TÁC', on: 'サク, サ', kun: 'つく.る', meaning: 'Làm' },
+      '法': { hv: 'PHÁP', on: 'ホウ', kun: '—', meaning: 'Phương pháp, luật pháp' },
+      '設': { hv: 'THIẾT', on: 'セツ', kun: 'もう.ける', meaning: 'Thiết lập' },
+      '備': { hv: 'BỊ', on: 'ビ', kun: 'そな.える', meaning: 'Chuẩn bị, trang bị' },
+      '旅': { hv: 'LỮ', on: 'リョ', kun: 'たび', meaning: 'Du lịch' },
+      '詳': { hv: 'TƯỜNG', on: 'ショウ', kun: 'くわ.しい', meaning: 'Chi tiết, tường tận' },
+      '必': { hv: 'TẤT', on: 'ヒツ', kun: 'かなら.ず', meaning: 'Nhất định, cần thiết' },
+      '要': { hv: 'YẾU', on: 'ヨウ', kun: 'い.る', meaning: 'Cần, trọng yếu' },
+      '貯': { hv: 'TRỮ', on: 'チョ', kun: 'た.める', meaning: 'Tích trữ' },
+      '痩': { hv: 'SẤU', on: 'ソウ', kun: 'や.せる', meaning: 'Gầy đi' },
+      '過': { hv: 'QUÁ', on: 'カ', kun: 'す.ぎる, す.ごす', meaning: 'Vượt quá, trôi qua' },
+      '硬': { hv: 'NGẠNH', on: 'コウ', kun: 'かた.い', meaning: 'Cứng' },
+      '軟': { hv: 'NHUYỄN', on: 'ナン', kun: 'やわ.らかい', meaning: 'Mềm mại' },
+      '剣': { hv: 'KIẾM', on: 'ケン', kun: 'つるぎ', meaning: 'Thanh kiếm' },
+      '絶': { hv: 'TUYỆT', on: 'ゼツ', kun: 'た.える, た.つ', meaning: 'Tuyệt đối, dứt' },
+      '対': { hv: 'ĐỐI', on: 'タイ, ツイ', kun: '—', meaning: 'Đối diện, đối với' },
+      '特': { hv: 'ĐẶC', on: 'トク', kun: '—', meaning: 'Đặc biệt' },
+      '別': { hv: 'BIỆT', on: 'ベツ', kun: 'わか.れる', meaning: 'Riêng biệt, chia tay' },
+      '泳': { hv: 'VỊNH', on: 'エイ', kun: 'およ.ぐ', meaning: 'Bơi lội' },
+      '乗': { hv: 'THỪA', on: 'ジョウ', kun: 'の.る, の.せる', meaning: 'Lên xe, cưỡi' },
+      '歴': { hv: 'LỊCH', on: 'レキ', kun: '—', meaning: 'Trải qua, lịch sử' },
+      '史': { hv: 'SỬ', on: 'シ', kun: '—', meaning: 'Sử sách' },
+      '世': { hv: 'THẾ', on: 'セイ, セ', kun: 'よ', meaning: 'Thế hệ, đời' },
+      '紀': { hv: 'KỶ', on: 'キ', kun: '—', meaning: 'Kỷ nguyên' },
+      '遠': { hv: 'VIỄN', on: 'エン, オン', kun: 'とお.い', meaning: 'Xa xôi' },
+      '安': { hv: 'AN', on: 'アン', kun: 'やす.い', meaning: 'Bình an, rẻ' },
+      '全': { hv: 'TOÀN', on: 'ゼン', kun: 'まった.く, すべ.て', meaning: 'Toàn bộ' },
+      '褒': { hv: 'BAO', on: 'ホウ', kun: 'ほ.める', meaning: 'Khen ngợi' },
+      '誘': { hv: 'DỤ', on: 'ユウ', kun: 'さそ.う', meaning: 'Mời rủ' },
+      '起': { hv: 'KHỞI', on: 'キ', kun: 'お.きる, お.こす', meaning: 'Thức dậy, khởi đầu' },
+      '招': { hv: 'CHIÊU', on: 'ショウ', kun: 'まね.く', meaning: 'Mời gọi' },
+      '待': { hv: 'ĐÃI', on: 'タイ', kun: 'ま.つ', meaning: 'Chờ đợi, tiếp đãi' },
+      '頼': { hv: 'LẠI', on: 'ライ', kun: 'たの.む, たよ.る', meaning: 'Nhờ cậy' },
+      '踏': { hv: 'ĐẠP', on: 'トウ', kun: 'ふ.む', meaning: 'Giẫm đạp' },
+      '輸': { hv: 'THÂU', on: 'ユ', kun: '—', meaning: 'Chuyên chở' },
+      '翻': { hv: 'PHIÊN', on: 'ホン', kun: 'ひるがえ.す', meaning: 'Lật, phiên dịch' },
+      '訳': { hv: 'DỊCH', on: 'ヤク', kun: 'わけ', meaning: 'Dịch thuật, lý do' },
+      '発': { hv: 'PHÁT', on: 'ハツ, ホツ', kun: '—', meaning: 'Phát ra, khởi hành' },
+      '計': { hv: 'KẾ', on: 'ケイ', kun: 'はか.る', meaning: 'Đo đạc, kế hoạch' },
+      '米': { hv: 'MỄ', on: 'ベイ, マイ', kun: 'こめ', meaning: 'Gạo' },
+      '麦': { hv: 'MẠCH', on: 'バク', kun: 'むぎ', meaning: 'Lúa mạch' },
+      '石': { hv: 'THẠCH', on: 'セキ, シャク', kun: 'いし', meaning: 'Đá' },
+      '油': { hv: 'DU', on: 'ユ', kun: 'あぶら', meaning: 'Dầu' },
+      '泥': { hv: 'NÊ', on: 'デイ', kun: 'どろ', meaning: 'Bùn đất' },
+      '棒': { hv: 'BỔNG', on: 'ボウ', kun: '—', meaning: 'Cái gậy' },
+      '築': { hv: 'TRÚC', on: 'チク', kun: 'きず.く', meaning: 'Xây đắp' },
+      '科': { hv: 'KHOA', on: 'カ', kun: '—', meaning: 'Khoa học, môn học' },
+      '者': { hv: 'GIẢ', on: 'シャ', kun: 'もの', meaning: 'Người' },
+      '技': { hv: 'KỸ', on: 'ギ', kun: 'わざ', meaning: 'Kỹ năng' },
+      '術': { hv: 'THUẬT', on: 'ジュツ', kun: '—', meaning: 'Nghệ thuật, kỹ thuật' },
+      '土': { hv: 'THỔ', on: 'ド, ト', kun: 'つち', meaning: 'Đất' },
+      '音': { hv: 'ÂM', on: 'オン, イン', kun: 'おと, ね', meaning: 'Âm thanh' },
+      '豪': { hv: 'HÀO', on: 'ゴウ', kun: '—', meaning: 'Hào hoa, mạnh mẽ' },
+      '華': { hv: 'HOA', on: 'カ, ケ', kun: 'はな', meaning: 'Rực rỡ, hoa lệ' },
+      '彫': { hv: 'ĐIÊU', on: 'チョウ', kun: 'ほ.る', meaning: 'Chạm khắc' },
+      '刻': { hv: 'KHẮC', on: 'コク', kun: 'きざ.む', meaning: 'Khắc, thời khắc' },
+      '眠': { hv: 'MIÊN', on: 'ミン', kun: 'ねむ.る, ねむ.い', meaning: 'Ngủ' },
+      '仲': { hv: 'TRỌNG', on: 'チュウ', kun: 'なか', meaning: 'Quan hệ, ở giữa' },
+      '一': { hv: 'NHẤT', on: 'イチ, イツ', kun: 'ひと.つ', meaning: 'Số một' },
+      '生': { hv: 'SINH', on: 'セイ, ショウ', kun: 'い.きる, う.まれる, なま', meaning: 'Sống, sinh ra' },
+      '懸': { hv: 'HUYỀN', on: 'ケン, ケ', kun: 'か.ける', meaning: 'Treo, dốc sức' },
+      '命': { hv: 'MỆNH', on: 'メイ, ミョウ', kun: 'いのち', meaning: 'Sinh mệnh, mệnh lệnh' },
+      '退': { hv: 'THOÁI', on: 'タイ', kun: 'しりぞ.く', meaning: 'Rút lui, rời khỏi' },
+      '校': { hv: 'HIỆU', on: 'コウ', kun: '—', meaning: 'Trường học' },
+      '岸': { hv: 'NGẠN', on: 'ガン', kun: 'きし', meaning: 'Bờ biển, bờ sông' },
+      '類': { hv: 'LOẠI', on: 'ルイ', kun: 'たぐ.い', meaning: 'Chủng loại' },
+      '源': { hv: 'NGUYÊN', on: 'ゲン', kun: 'みなもと', meaning: 'Nguồn gốc' },
+      '研': { hv: 'NGHIÊN', on: 'ケン', kun: 'と.ぐ', meaning: 'Nghiên cứu, mài' },
+      '究': { hv: 'CỨU', on: 'キュウ', kun: 'きわ.める', meaning: 'Nghiên cứu tới cùng' },
+      '整': { hv: 'CHỈNH', on: 'セイ', kun: 'ととの.える', meaning: 'Chỉnh đốn, sắp xếp' },
+      '姉': { hv: 'TỶ', on: 'シ', kun: 'あね', meaning: 'Chị gái' },
+      '妹': { hv: 'MUỘI', on: 'マイ', kun: 'いもうと', meaning: 'Em gái' },
+      '性': { hv: 'TÍNH', on: 'セイ, ショウ', kun: '—', meaning: 'Tính chất, giới tính' },
+      '喧': { hv: 'HUYÊN', on: 'ケン', kun: 'やかま.しい', meaning: 'Ồn ào' },
+      '嘩': { hv: 'HOA', on: 'カ', kun: '—', meaning: 'Cãi vã' },
+      '早': { hv: 'TẢO', on: 'ソウ, サッ', kun: 'はや.い', meaning: 'Sớm' },
+      '複': { hv: 'PHỨC', on: 'フク', kun: '—', meaning: 'Phức tạp, lặp lại' },
+      '雑': { hv: 'TẠP', on: 'ザツ, ゾウ', kun: '—', meaning: 'Lẫn lộn, tạp nham' },
+      '邪': { hv: 'TÀ', on: 'ジャ', kun: '—', meaning: 'Tà ác, cản trở' },
+      '魔': { hv: 'MA', on: 'マ', kun: '—', meaning: 'Ma quỷ' },
+      '事': { hv: 'SỰ', on: 'ジ, ズ', kun: 'こと', meaning: 'Sự việc' },
+      '故': { hv: 'CỐ', on: 'コ', kun: 'ゆえ', meaning: 'Lý do, sự cố' },
+      '到': { hv: 'ĐÁO', on: 'トウ', kun: '—', meaning: 'Đến nơi' },
+      '着': { hv: 'TRƯỚC', on: 'チャク, ジャク', kun: 'き.る, つ.く', meaning: 'Mặc, đến nơi' },
+      '険': { hv: 'HIỂM', on: 'ケン', kun: 'けわ.しい', meaning: 'Nguy hiểm, hiểm trở' },
+      '年': { hv: 'NIÊN', on: 'ネン', kun: 'とし', meaning: 'Năm' },
+      '返': { hv: 'PHẢN', on: 'ヘン', kun: 'かえ.す, かえ.る', meaning: 'Trả lại' },
+      '成': { hv: 'THÀNH', on: 'セイ', kun: 'な.る', meaning: 'Thành công' },
+      '績': { hv: 'TÍCH', on: 'セキ', kun: '—', meaning: 'Thành tích' },
+      '件': { hv: 'KIỆN', on: 'ケン', kun: '—', meaning: 'Vụ việc' },
+      '犯': { hv: 'PHẠM', on: 'ハン', kun: 'おか.す', meaning: 'Phạm tội' },
+      '親': { hv: 'THÂN', on: 'シン', kun: 'おや, した.しい', meaning: 'Cha mẹ, thân thiết' },
+      '切': { hv: 'THIẾT', on: 'セツ, サイ', kun: 'き.る, たいせつ', meaning: 'Cắt, thiết tha' },
+      '興': { hv: 'HƯNG', on: 'コウ, キョウ', kun: 'おこ.る', meaning: 'Hứng thú, hưng thịnh' },
+      '情': { hv: 'TÌNH', on: 'ジョウ, セイ', kun: 'なさ.け', meaning: 'Tình cảm, thông tin' },
+      '音': { hv: 'ÂM', on: 'オン', kun: 'おと', meaning: 'Âm thanh' },
+      '輪': { hv: 'LUÂN', on: 'リン', kun: 'わ', meaning: 'Bánh xe, chiếc nhẫn' },
+      '祖': { hv: 'TỔ', on: 'ソ', kun: '—', meaning: 'Tổ tiên' },
+      '父': { hv: 'PHỤ', on: 'フ', kun: 'ちち', meaning: 'Cha' },
+      '母': { hv: 'MẪU', on: 'ボ', kun: 'はは', meaning: 'Mẹ' },
+      '弁': { hv: 'BIỆN', on: 'ベン', kun: '—', meaning: 'Biện luận, giọng' },
+      '護': { hv: 'HỘ', on: 'ゴ', kun: 'まも.る', meaning: 'Bảo vệ' },
+      '音': { hv: 'ÂM', on: 'オン', kun: 'おと', meaning: 'Âm nhạc' },
+      '化': { hv: 'HÓA', on: 'カ, ケ', kun: 'ば.ける', meaning: 'Biến hóa, văn hóa' },
+      '律': { hv: 'LUẬT', on: 'リツ, リチ', kun: '—', meaning: 'Luật lệ' },
+      '戦': { hv: 'CHIẾN', on: 'セン', kun: 'いくさ, たたか.う', meaning: 'Chiến đấu' },
+      '争': { hv: 'TRANH', on: 'ソウ', kun: 'あらそ.う', meaning: 'Tranh giành' },
+      '平': { hv: 'BÌNH', on: 'ヘイ, ビョウ', kun: 'たい.ら, ひら', meaning: 'Bằng phẳng, hòa bình' },
+      '和': { hv: 'HÒA', on: 'ワ, オ', kun: 'やわ.らぐ', meaning: 'Hòa thuận, Nhật Bản' },
+      '的': { hv: 'ĐÍCH', on: 'テキ', kun: 'まと', meaning: 'Mục tiêu, tính chất' },
+      '係': { hv: 'HỆ', on: 'ケイ', kun: 'かか.る, かかり', meaning: 'Liên hệ, phụ trách' },
+      '査': { hv: 'TRA', on: 'サ', kun: '—', meaning: 'Điều tra' },
+      '丈': { hv: 'TRƯỢNG', on: 'ジョウ', kun: 'たけ', meaning: 'Chắc chắn, trượng phu' },
+      '夫': { hv: 'PHU', on: 'フ, フウ', kun: 'おっと', meaning: 'Người chồng, đàn ông' },
+      '幸': { hv: 'HẠNH', on: 'コウ', kun: 'さいわ.い, しあわ.せ', meaning: 'Hạnh phúc' },
+      '暖': { hv: 'NOÃN', on: 'ダン', kun: 'あたた.かい', meaning: 'Ấm áp' },
+      '房': { hv: 'PHÒNG', on: 'ボウ', kun: 'ふさ', meaning: 'Căn phòng' },
+      '齢': { hv: 'LINH', on: 'レイ', kun: 'よわい', meaning: 'Tuổi tác' },
+      '収': { hv: 'THU', on: 'シュウ', kun: 'おさ.める', meaning: 'Thu nhập, thu hoạch' },
+      '泣': { hv: 'KHẤP', on: 'キュウ', kun: 'な.く', meaning: 'Khóc' },
+      '乾': { hv: 'CAN', on: 'カン', kun: 'かわ.く, かわ.かす', meaning: 'Khô ráo' },
+      '濡': { hv: 'NHU', on: 'ジュ', kun: 'ぬ.れる, ぬ.らす', meaning: 'Ướt đẫm' },
+      '丁': { hv: 'ĐINH', on: 'チョウ, テイ', kun: '—', meaning: 'Cẩn thận, khu phố' },
+      '寧': { hv: 'NINH', on: 'ネイ', kun: '—', meaning: 'Yên ổn, lịch sự' },
+      '涙': { hv: 'LỆ', on: 'ルイ', kun: 'なみだ', meaning: 'Nước mắt' },
+      '食': { hv: 'THỰC', on: 'ショク, ジキ', kun: 'た.べる, く.う', meaning: 'Ăn uống' },
+      '洋': { hv: 'DƯƠNG', on: 'ヨウ', kun: '—', meaning: 'Đại dương, phương Tây' },
+      '順': { hv: 'THUẬN', on: 'ジュン', kun: '—', meaning: 'Thứ tự, thuận lợi' },
+      '序': { hv: 'TỰ', on: 'ジョ', kun: '—', meaning: 'Trình tự, mở đầu' },
+      '現': { hv: 'HIỆN', on: 'ゲン', kun: 'あらわ.れる', meaning: 'Hiện ra' },
+      '謝': { hv: 'TẠ', on: 'シャ', kun: 'あやま.る', meaning: 'Cảm ơn, xin lỗi' },
+      '保': { hv: 'BẢO', on: 'ホ', kun: 'たも.つ', meaning: 'Bảo vệ, duy trì' },
+      '証': { hv: 'CHỨNG', on: 'ショウ', kun: 'あかし', meaning: 'Bằng chứng' },
+      '領': { hv: 'LÃNH', on: 'リョウ', kun: '—', meaning: 'Lĩnh nhận, lãnh thổ' },
+      '贈': { hv: 'TẶNG', on: 'ゾウ, ソウ', kun: 'おく.る', meaning: 'Tặng quà' },
+      '優': { hv: 'ƯU', on: 'ユウ', kun: 'やさ.しい', meaning: 'Xuất sắc' },
+      '勝': { hv: 'THẮNG', on: 'ショウ', kun: 'か.つ, まさ.る', meaning: 'Chiến thắng' },
+      '回': { hv: 'HỒI', on: 'カイ, エ', kun: 'まわ.る, まわ.す', meaning: 'Quay vòng, lần' },
+      '答': { hv: 'ĐÁP', on: 'トウ', kun: 'こた.える, こた.え', meaning: 'Trả lời' },
+      '原': { hv: 'NGUYÊN', on: 'ゲン', kun: 'はら', meaning: 'Nguyên nhân, cánh đồng' },
+      '因': { hv: 'NHÂN', on: 'イン', kun: 'よ.る', meaning: 'Nguyên nhân' },
+      '射': { hv: 'XẠ', on: 'シャ', kun: 'い.る', meaning: 'Bắn, tiêm' },
+      '欲': { hv: 'DỤC', on: 'ヨク', kun: 'ほ.しい, ほっ.する', meaning: 'Ham muốn' },
+      '識': { hv: 'THỨC', on: 'シキ', kun: '—', meaning: 'Nhận thức' },
+      '天': { hv: 'THIÊN', on: 'テン', kun: 'あめ, あま', meaning: 'Bầu trời' },
+      '実': { hv: 'THỰC', on: 'ジツ', kun: 'み, みの.る', meaning: 'Sự thật, quả' },
+      '救': { hv: 'CỨU', on: 'キュウ', kun: 'すく.う', meaning: 'Cứu giúp' },
+      '賛': { hv: 'TÁN', on: 'サン', kun: '—', meaning: 'Tán thành' },
+      '男': { hv: 'NAM', on: 'ダン, ナン', kun: 'おとこ', meaning: 'Đàn ông' },
+      '女': { hv: 'NỮ', on: 'ジョ, ニョ', kun: 'おんな, め', meaning: 'Phụ nữ' },
+      '約': { hv: 'ƯỚC', on: 'ヤク', kun: '—', meaning: 'Lời hứa, ước hẹn' },
+      '博': { hv: 'BÁC', on: 'ハク, バク', kun: '—', meaning: 'Uyên bác' },
+      '粧': { hv: 'TRANG', on: 'ショウ', kun: '—', meaning: 'Trang điểm' },
+      '厳': { hv: 'NGHIÊM', on: 'ゲン, ゴン', kun: 'きび.しい, おごそ.か', meaning: 'Nghiêm khắc' },
+      '徒': { hv: 'ĐỒ', on: 'ト', kun: '—', meaning: 'Học trò, đi bộ' },
+      '姿': { hv: 'TƯ', on: 'シ', kun: 'すがた', meaning: 'Tư thế, dáng vẻ' },
+      '挨': { hv: 'AI', on: 'アイ', kun: '—', meaning: 'Chào hỏi' },
+      '拶': { hv: 'TẠT', on: 'サツ', kun: '—', meaning: 'Thăm hỏi' },
+      '貿': { hv: 'MẬU', on: 'ボウ', kun: '—', meaning: 'Buôn bán' },
+      '易': { hv: 'DỊCH', on: 'エキ, イ', kun: 'やさ.しい', meaning: 'Trao đổi, dễ dàng' },
+      '慮': { hv: 'LỰ', on: 'リョ', kun: '—', meaning: 'Suy nghĩ, lo lắng' },
+      '師': { hv: 'SƯ', on: 'シ', kun: '—', meaning: 'Thầy giáo' },
+      '賞': { hv: 'THƯỞNG', on: 'ショウ', kun: '—', meaning: 'Phần thưởng' },
+      '障': { hv: 'CHƯỚNG', on: 'ショウ', kun: 'さわ.る', meaning: 'Trở ngại' },
+      '害': { hv: 'HẠI', on: 'ガイ', kun: '—', meaning: 'Tổn hại' },
+      '曲': { hv: 'KHÚC', on: 'キョク', kun: 'ま.がる, ま.げる', meaning: 'Bản nhạc, cong' },
+      '活': { hv: 'HOẠT', on: 'カツ', kun: '—', meaning: 'Sinh hoạt, hoạt động' },
+      '拝': { hv: 'BÁI', on: 'ハイ', kun: 'おが.む', meaning: 'Vái lạy, kính cẩn' },
+      '郊': { hv: 'GIAO', on: 'コウ', kun: '—', meaning: 'Vùng ngoại ô' },
+      '緊': { hv: 'KHẨN', on: 'キン', kun: '—', meaning: 'Căng thẳng, khẩn cấp' },
+      '張': { hv: 'TRƯƠNG', on: 'チョウ', kun: 'は.る', meaning: 'Căng ra' },
+      '放': { hv: 'PHÓNG', on: 'ホウ', kun: 'はな.す, はな.つ', meaning: 'Phát ra, thả' },
+      '送': { hv: 'TỐNG', on: 'ソウ', kun: 'おく.る', meaning: 'Gửi đi, tiễn' },
+      '協': { hv: 'HIỆP', on: 'キョウ', kun: '—', meaning: 'Hiệp lực, hợp tác' },
+      '感': { hv: 'CẢM', on: 'カン', kun: '—', meaning: 'Cảm nhận' },
+      '迷': { hv: 'MÊ', on: 'メイ', kun: 'まよ.う', meaning: 'Lạc đường, bối rối' },
+      '惑': { hv: 'HOẶC', on: 'ワク', kun: 'まど.う', meaning: 'Nghi hoặc, phiền' }
+    };
+
+    function isKanjiChar(ch) {
+      const code = ch.charCodeAt(0);
+      return (code >= 0x4e00 && code <= 0x9faf) || (code >= 0x3400 && code <= 0x4dbf);
+    }
+
+    function getKanjiInfo(ch) {
+      return KANJI_DICT[ch] || { hv: 'HÁN TỰ', on: '—', kun: '—', meaning: 'Chữ Hán N4' };
+    }
+
+    function extractUniqueKanjiFromVocab(vocabList) {
+      const seen = new Set();
+      const result = [];
+      vocabList.forEach(item => {
+        for (const ch of item.kanji) {
+          if (isKanjiChar(ch) && !seen.has(ch)) {
+            seen.add(ch);
+            result.push({
+              char: ch,
+              group: item.group,
+              ...getKanjiInfo(ch)
+            });
+          }
+        }
+      });
+      return result;
+    }
+
+    // =========================================================================
+    // 1B. COMPREHENSIVE JLPT N4 KANJI & VOCABULARY DATASET (FROM PDF)
+    // =========================================================================
+    // 1. COMPREHENSIVE JLPT N4 KANJI & VOCABULARY DATASET (FROM PDF)
+    // =========================================================================
+    const LESSON_GROUPS = [
+      { id: 'g1', name: 'Nhóm 1 (Bài 26): Đời sống & Rác thải' },
+      { id: 'g2', name: 'Nhóm 2 (Bài 27): Khả năng & Thiên nhiên' },
+      { id: 'g3', name: 'Nhóm 3 (Bài 28): Tính cách & Sở thích' },
+      { id: 'g4', name: 'Nhóm 4 (Bài 29-30): Trạng thái & Dọn dẹp' },
+      { id: 'g5', name: 'Nhóm 5 (Bài 31): Dự định & Sự kiện' },
+      { id: 'g6', name: 'Nhóm 6 (Bài 32): Sức khỏe & Thời tiết' },
+      { id: 'g7', name: 'Nhóm 7 (Bài 33-34): Quy tắc & Đồ dùng' },
+      { id: 'g8', name: 'Nhóm 8 (Bài 35): Nấu ăn, Màu sắc & Địa điểm' },
+      { id: 'g9', name: 'Nhóm 9 (Bài 36-38): Kỹ thuật, Du lịch & Vận chuyển' },
+      { id: 'g10', name: 'Nhóm 10 (Bài 39-44): Xã hội, Khoa học & Cảm xúc' },
+      { id: 'g11', name: 'Nhóm 11 (Bài 45-50): Nghề nghiệp, Sự cố & Kính ngữ' },
+    ];
+
+    const VOCAB_DATA = [
+      // Nhóm 1 (Bài 26)
+      { id: 1, group: 'g1', kanji: '診る', kana: 'みる', hanviet: 'CHẨN', meaning: 'Xem, khám bệnh' },
+      { id: 2, group: 'g1', kanji: '探す', kana: 'さがす', hanviet: 'THÁM', meaning: 'Tìm, tìm kiếm' },
+      { id: 3, group: 'g1', kanji: '遅れる', kana: 'おくれる', hanviet: 'TRÌ', meaning: 'Chậm, muộn' },
+      { id: 4, group: 'g1', kanji: '間に合う', kana: 'まにあう', hanviet: 'GIAN HỢP', meaning: 'Kịp giờ' },
+      { id: 5, group: 'g1', kanji: '参加する', kana: 'さんかする', hanviet: 'THAM GIA', meaning: 'Tham gia, tham dự' },
+      { id: 6, group: 'g1', kanji: '申し込む', kana: 'もうしこむ', hanviet: 'THÂN NHẬP', meaning: 'Đăng ký' },
+      { id: 7, group: 'g1', kanji: '都合が良い', kana: 'つごうがいい', hanviet: 'ĐÔ HỢP LƯƠNG', meaning: 'Thuận tiện, rảnh rỗi' },
+      { id: 8, group: 'g1', kanji: '都合が悪い', kana: 'つごうがわるい', hanviet: 'ĐÔ HỢP ÁC', meaning: 'Bận, không thuận tiện' },
+      { id: 9, group: 'g1', kanji: '気分が悪い', kana: 'きぶんがわるい', hanviet: 'KHÍ PHÂN ÁC', meaning: 'Cảm thấy khó chịu, mệt' },
+      { id: 10, group: 'g1', kanji: '新聞社', kana: 'しんぶんしゃ', hanviet: 'TÂN VĂN XÃ', meaning: 'Tòa soạn báo' },
+      { id: 11, group: 'g1', kanji: '柔道', kana: 'じゅうどう', hanviet: 'NHU ĐẠO', meaning: 'Môn võ Judo' },
+      { id: 12, group: 'g1', kanji: '運動会', kana: 'うんどうかい', hanviet: 'CHUYỂN ĐỘNG HỘI', meaning: 'Hội thi thể thao' },
+      { id: 13, group: 'g1', kanji: '場所', kana: 'ばしょ', hanviet: 'TRƯỜNG SỞ', meaning: 'Địa điểm, nơi chốn' },
+      { id: 14, group: 'g1', kanji: '直接', kana: 'ちょくせつ', hanviet: 'TRỰC TIẾP', meaning: 'Trực tiếp' },
+      { id: 15, group: 'g1', kanji: '片付く', kana: 'かたづく', hanviet: 'PHIẾN PHÓ', meaning: 'Được dọn dẹp gọn gàng' },
+      { id: 16, group: 'g1', kanji: '出す', kana: 'だす', hanviet: 'XUẤT', meaning: 'Đổ (rác), đưa ra' },
+      { id: 17, group: 'g1', kanji: '燃える', kana: 'もえる', hanviet: 'NHIÊN', meaning: 'Cháy được' },
+      { id: 18, group: 'g1', kanji: '置き場', kana: 'おきば', hanviet: 'TRÍ TRƯỜNG', meaning: 'Nơi để, bãi tập kết' },
+      { id: 19, group: 'g1', kanji: '横', kana: 'よこ', hanviet: 'HOÀNH', meaning: 'Bên cạnh, chiều ngang' },
+      { id: 20, group: 'g1', kanji: '瓶', kana: 'びん', hanviet: 'BÌNH', meaning: 'Cái chai, lọ thủy tinh' },
+      { id: 21, group: 'g1', kanji: '缶', kana: 'かん', hanviet: 'HẪU / PHỮU', meaning: 'Cái lon, hộp thiếc' },
+      { id: 22, group: 'g1', kanji: 'お湯', kana: 'おゆ', hanviet: 'THANG', meaning: 'Nước nóng' },
+      { id: 23, group: 'g1', kanji: '連絡する', kana: 'れんらくする', hanviet: 'LIÊN LẠC', meaning: 'Liên lạc' },
+      { id: 24, group: 'g1', kanji: '困る', kana: 'こまる', hanviet: 'KHỐN', meaning: 'Khó xử, rắc rối' },
+      { id: 25, group: 'g1', kanji: '電子メール', kana: 'でんしメール', hanviet: 'ĐIỆN TỬ', meaning: 'Thư điện tử (Email)' },
+      { id: 26, group: 'g1', kanji: '宇宙', kana: 'うちゅう', hanviet: 'VŨ TRỤ', meaning: 'Vũ trụ' },
+      { id: 27, group: 'g1', kanji: '怖い', kana: 'こわい', hanviet: 'BỐ', meaning: 'Đáng sợ' },
+      { id: 28, group: 'g1', kanji: '宇宙船', kana: 'うちゅうせん', hanviet: 'VŨ TRỤ THUYỀN', meaning: 'Tàu vũ trụ' },
+      { id: 29, group: 'g1', kanji: '宇宙飛行士', kana: 'うちゅうひこうし', hanviet: 'VŨ TRỤ PHI HÀNH SĨ', meaning: 'Nhà du hành vũ trụ' },
+
+      // Nhóm 2 (Bài 27)
+      { id: 30, group: 'g2', kanji: '飼う', kana: 'かう', hanviet: 'TỰ', meaning: 'Nuôi (động vật)' },
+      { id: 31, group: 'g2', kanji: '建てる', kana: 'たてる', hanviet: 'KIẾN', meaning: 'Xây dựng' },
+      { id: 32, group: 'g2', kanji: '走る', kana: 'はしる', hanviet: 'TẨU', meaning: 'Chạy (trên đường)' },
+      { id: 33, group: 'g2', kanji: '取る', kana: 'とる', hanviet: 'THỦ', meaning: 'Xin (nghỉ phép), lấy' },
+      { id: 34, group: 'g2', kanji: '見える', kana: 'みえる', hanviet: 'KIẾN', meaning: 'Nhìn thấy' },
+      { id: 35, group: 'g2', kanji: '聞こえる', kana: 'きこえる', hanviet: 'VĂN', meaning: 'Nghe thấy' },
+      { id: 36, group: 'g2', kanji: '開く', kana: 'ひらく', hanviet: 'KHAI', meaning: 'Mở (lớp học, hội)' },
+      { id: 37, group: 'g2', kanji: '鳥', kana: 'とり', hanviet: 'ĐIỂU', meaning: 'Con chim' },
+      { id: 38, group: 'g2', kanji: '声', kana: 'こえ', hanviet: 'THANH', meaning: 'Giọng nói, tiếng kêu' },
+      { id: 39, group: 'g2', kanji: '波', kana: 'なみ', hanviet: 'BA', meaning: 'Sóng biển' },
+      { id: 40, group: 'g2', kanji: '花火', kana: 'はなび', hanviet: 'HOA HỎA', meaning: 'Pháo hoa' },
+      { id: 41, group: 'g2', kanji: '景色', kana: 'けしき', hanviet: 'CẢNH SẮC', meaning: 'Phong cảnh' },
+      { id: 42, group: 'g2', kanji: '昼間', kana: 'ひるま', hanviet: 'TRÚ GIAN', meaning: 'Ban ngày' },
+      { id: 43, group: 'g2', kanji: '昔', kana: 'むかし', hanviet: 'TÍCH', meaning: 'Ngày xưa' },
+      { id: 44, group: 'g2', kanji: '道具', kana: 'どうぐ', hanviet: 'ĐẠO CỤ', meaning: 'Dụng cụ, công cụ' },
+      { id: 45, group: 'g2', kanji: '自動販売機', kana: 'じどうはんばいき', hanviet: 'TỰ ĐỘNG PHIẾN MẠI CƠ', meaning: 'Máy bán hàng tự động' },
+      { id: 46, group: 'g2', kanji: '通信販売', kana: 'つうしんはんばい', hanviet: 'THÔNG TÍN PHIẾN MẠI', meaning: 'Mua bán qua mạng/bưu điện' },
+      { id: 47, group: 'g2', kanji: '台所', kana: 'だいどころ', hanviet: 'ĐÀI SỞ', meaning: 'Nhà bếp' },
+      { id: 48, group: 'g2', kanji: '教室', kana: 'きょうしつ', hanviet: 'GIÁO THẤT', meaning: 'Lớp học, phòng học' },
+      { id: 49, group: 'g2', kanji: '他の', kana: 'ほかの', hanviet: 'THA', meaning: 'Khác' },
+      { id: 50, group: 'g2', kanji: '殆ど', kana: 'ほとんど', hanviet: 'ĐÃI', meaning: 'Hầu như, hầu hết' },
+      { id: 51, group: 'g2', kanji: '日曜大工', kana: 'にちようだいく', hanviet: 'NHẬT DIỆU ĐẠI CÔNG', meaning: 'Thợ mộc ngày chủ nhật' },
+      { id: 52, group: 'g2', kanji: '本棚', kana: 'ほんだな', hanviet: 'BẢN BẰNG', meaning: 'Giá sách' },
+      { id: 53, group: 'g2', kanji: '夢', kana: 'ゆめ', hanviet: 'MỘNG', meaning: 'Giấc mơ, ước mơ' },
+
+      // Nhóm 3 (Bài 28)
+      { id: 54, group: 'g3', kanji: '素晴らしい', kana: 'すばらしい', hanviet: 'TỐ TÌNH', meaning: 'Tuyệt vời' },
+      { id: 55, group: 'g3', kanji: '子供達', kana: 'こどもたち', hanviet: 'TỬ CUNG ĐẠT', meaning: 'Trẻ con, bọn trẻ' },
+      { id: 56, group: 'g3', kanji: '大好き', kana: 'だいすき', hanviet: 'ĐẠI HẢO', meaning: 'Rất thích' },
+      { id: 57, group: 'g3', kanji: '漫画', kana: 'まんが', hanviet: 'MẠN HỌA', meaning: 'Truyện tranh' },
+      { id: 58, group: 'g3', kanji: '主人公', kana: 'しゅじんこう', hanviet: 'CHỦ NHÂN CÔNG', meaning: 'Nhân vật chính' },
+      { id: 59, group: 'g3', kanji: '形', kana: 'かたち', hanviet: 'HÌNH', meaning: 'Hình dạng' },
+      { id: 60, group: 'g3', kanji: '不思議', kana: 'ふしぎ', hanviet: 'BẤT TƯ NGHỊ', meaning: 'Bí ẩn, kỳ diệu' },
+      { id: 61, group: 'g3', kanji: '例えば', kana: 'たとえば', hanviet: 'LIỆT', meaning: 'Ví dụ như' },
+      { id: 62, group: 'g3', kanji: '自由に', kana: 'じゆうに', hanviet: 'TỰ DO', meaning: 'Một cách tự do' },
+      { id: 63, group: 'g3', kanji: '空', kana: 'そら', hanviet: 'KHÔNG', meaning: 'Bầu trời' },
+      { id: 64, group: 'g3', kanji: '飛ぶ', kana: 'とぶ', hanviet: 'PHI', meaning: 'Bay' },
+      { id: 65, group: 'g3', kanji: '自分', kana: 'じぶん', hanviet: 'TỰ PHÂN', meaning: 'Tự mình, bản thân' },
+      { id: 66, group: 'g3', kanji: '将来', kana: 'しょうらい', hanviet: 'TƯƠNG LAI', meaning: 'Tương lai' },
+      { id: 67, group: 'g3', kanji: '売れる', kana: 'うれる', hanviet: 'MẠI', meaning: 'Bán chạy, được bán' },
+      { id: 68, group: 'g3', kanji: '踊る', kana: 'おどる', hanviet: 'DƯỢC', meaning: 'Nhảy múa, khiêu vũ' },
+      { id: 69, group: 'g3', kanji: '噛む', kana: 'かむ', hanviet: 'GIẢO', meaning: 'Nhai, cắn' },
+      { id: 70, group: 'g3', kanji: '選ぶ', kana: 'えらぶ', hanviet: 'TUYỂN', meaning: 'Lựa chọn' },
+      { id: 71, group: 'g3', kanji: '違う', kana: 'ちがう', hanviet: 'VI', meaning: 'Khác, sai' },
+      { id: 72, group: 'g3', kanji: '通う', kana: 'かよう', hanviet: 'THÔNG', meaning: 'Đi lại thường xuyên' },
+      { id: 73, group: 'g3', kanji: '真面目', kana: 'まじめ', hanviet: 'CHÂN DIỆN MỤC', meaning: 'Nghiêm túc, chăm chỉ' },
+      { id: 74, group: 'g3', kanji: '熱心', kana: 'ねっしん', hanviet: 'NHIỆT TÂM', meaning: 'Nhiệt tình' },
+      { id: 75, group: 'g3', kanji: '優しい', kana: 'やさしい', hanviet: 'ƯU', meaning: 'Hiền lành, tốt bụng' },
+      { id: 76, group: 'g3', kanji: '偉い', kana: 'えらい', hanviet: 'VĨ', meaning: 'Vĩ đại, giỏi giang' },
+      { id: 77, group: 'g3', kanji: '習慣', kana: 'しゅうかん', hanviet: 'TẬP QUÁN', meaning: 'Thói quen, tập quán' },
+      { id: 78, group: 'g3', kanji: '経験', kana: 'けいけん', hanviet: 'KINH NGHIỆM', meaning: 'Kinh nghiệm' },
+      { id: 79, group: 'g3', kanji: '力', kana: 'ちから', hanviet: 'LỰC', meaning: 'Sức lực, năng lực' },
+      { id: 80, group: 'g3', kanji: '人気', kana: 'にんき', hanviet: 'NHÂN KHÍ', meaning: 'Được yêu thích, nổi tiếng' },
+      { id: 81, group: 'g3', kanji: '色', kana: 'いろ', hanviet: 'SẮC', meaning: 'Màu sắc' },
+      { id: 82, group: 'g3', kanji: '味', kana: 'あじ', hanviet: 'VỊ', meaning: 'Hương vị' },
+      { id: 83, group: 'g3', kanji: '品物', kana: 'しなもの', hanviet: 'PHẨM VẬT', meaning: 'Hàng hóa, đồ đạc' },
+      { id: 84, group: 'g3', kanji: '値段', kana: 'ねだん', hanviet: 'TRỊ ĐOẠN', meaning: 'Giá cả' },
+      { id: 85, group: 'g3', kanji: '給料', kana: 'きゅうりょう', hanviet: 'CẤP LIỆU', meaning: 'Tiền lương' },
+      { id: 86, group: 'g3', kanji: '番組', kana: 'ばんぐみ', hanviet: 'PHIÊN TỔ', meaning: 'Chương trình truyền hình' },
+      { id: 87, group: 'g3', kanji: '小説', kana: 'しょうせつ', hanviet: 'TIỂU THUYẾT', meaning: 'Tiểu thuyết' },
+      { id: 88, group: 'g3', kanji: '小説家', kana: 'しょうせつか', hanviet: 'TIỂU THUYẾT GIA', meaning: 'Nhà văn tiểu thuyết' },
+      { id: 89, group: 'g3', kanji: '歌手', kana: 'かしゅ', hanviet: 'CA THỦ', meaning: 'Ca sĩ' },
+      { id: 90, group: 'g3', kanji: '管理人', kana: 'かんりにん', hanviet: 'QUẢN LÝ NHÂN', meaning: 'Người quản lý' },
+      { id: 91, group: 'g3', kanji: '息子', kana: 'むすこ', hanviet: 'TỨC TỬ', meaning: 'Con trai (của mình)' },
+      { id: 92, group: 'g3', kanji: '娘', kana: 'むすめ', hanviet: 'NƯƠNG', meaning: 'Con gái (của mình)' },
+      { id: 93, group: 'g3', kanji: '暫く', kana: 'しばらく', hanviet: 'TẠM', meaning: 'Một lúc, một lát' },
+      { id: 94, group: 'g3', kanji: '大抵', kana: 'たいてい', hanviet: 'ĐẠI ĐỂ', meaning: 'Thông thường, đại khái' },
+      { id: 95, group: 'g3', kanji: '会話', kana: 'かいわ', hanviet: 'HỘI THOẠI', meaning: 'Hội thoại' },
+      { id: 96, group: 'g3', kanji: 'お知らせ', kana: 'おしらせ', hanviet: 'TRI', meaning: 'Bản thông báo' },
+
+      // Nhóm 4 (Bài 29-30)
+      { id: 97, group: 'g4', kanji: '体育館', kana: 'たいいくかん', hanviet: 'THỂ DỤC QUÁN', meaning: 'Nhà thi đấu thể dục' },
+      { id: 98, group: 'g4', kanji: '無料', kana: 'むりょう', hanviet: 'VÔ LIỆU', meaning: 'Miễn phí' },
+      { id: 99, group: 'g4', kanji: '閉まる', kana: 'しまる', hanviet: 'BẾ', meaning: 'Đóng lại' },
+      { id: 100, group: 'g4', kanji: '消える', kana: 'きえる', hanviet: 'TIÊU', meaning: 'Tắt, biến mất' },
+      { id: 101, group: 'g4', kanji: '込む', kana: 'こむ', hanviet: 'NHẬP', meaning: 'Đông đúc, tắc nghẽn' },
+      { id: 102, group: 'g4', kanji: '壊れる', kana: 'こわれる', hanviet: 'HOẠI', meaning: 'Bị hỏng' },
+      { id: 103, group: 'g4', kanji: '割れる', kana: 'われる', hanviet: 'CÁT', meaning: 'Bị vỡ' },
+      { id: 104, group: 'g4', kanji: '折れる', kana: 'おれる', hanviet: 'TRIẾT', meaning: 'Bị gãy, gập' },
+      { id: 105, group: 'g4', kanji: '破れる', kana: 'やぶれる', hanviet: 'PHÁ', meaning: 'Bị rách' },
+      { id: 106, group: 'g4', kanji: '汚れる', kana: 'よごれる', hanviet: 'Ô', meaning: 'Bị bẩn' },
+      { id: 107, group: 'g4', kanji: '外れる', kana: 'はずれる', hanviet: 'NGOẠI', meaning: 'Bị tuột, bung ra' },
+      { id: 108, group: 'g4', kanji: '止まる', kana: 'とまる', hanviet: 'CHỈ', meaning: 'Dừng lại' },
+      { id: 109, group: 'g4', kanji: '間違える', kana: 'まちがえる', hanviet: 'GIAN VI', meaning: 'Nhầm lẫn, làm sai' },
+      { id: 110, group: 'g4', kanji: '落とす', kana: 'おとす', hanviet: 'LẠC', meaning: 'Đánh rơi' },
+      { id: 111, group: 'g4', kanji: '掛かる', kana: 'かかる', hanviet: 'QUẢI', meaning: 'Khóa, treo, mắc' },
+      { id: 112, group: 'g4', kanji: '皿', kana: 'さら', hanviet: 'MÃNH', meaning: 'Cái đĩa' },
+      { id: 113, group: 'g4', kanji: '茶碗', kana: 'ちゃわん', hanviet: 'TRÀ OẢN', meaning: 'Bát ăn cơm' },
+      { id: 114, group: 'g4', kanji: '袋', kana: 'ふくろ', hanviet: 'ĐẠI', meaning: 'Cái túi, bao' },
+      { id: 115, group: 'g4', kanji: '財布', kana: 'さいふ', hanviet: 'TÀI BỐ', meaning: 'Cái ví tiền' },
+      { id: 116, group: 'g4', kanji: '枝', kana: 'えだ', hanviet: 'CHI', meaning: 'Cành cây' },
+      { id: 117, group: 'g4', kanji: '駅員', kana: 'えきいん', hanviet: 'DỊCH VIÊN', meaning: 'Nhân viên nhà ga' },
+      { id: 118, group: 'g4', kanji: '忘れ物', kana: 'わすれもの', hanviet: 'VONG VẬT', meaning: 'Đồ để quên' },
+      { id: 119, group: 'g4', kanji: '網棚', kana: 'あみだな', hanviet: 'VÕNG BẰNG', meaning: 'Giá lưới để hành lý' },
+      { id: 120, group: 'g4', kanji: '確か', kana: 'たしか', hanviet: 'XÁC', meaning: 'Nếu không nhầm thì, chắc chắn' },
+      { id: 121, group: 'g4', kanji: '地震', kana: 'じしん', hanviet: 'ĐỊA CHẤN', meaning: 'Động đất' },
+      { id: 122, group: 'g4', kanji: '壁', kana: 'かべ', hanviet: 'BÍCH', meaning: 'Bức tường' },
+      { id: 123, group: 'g4', kanji: '針', kana: 'はり', hanviet: 'CHÂM', meaning: 'Kim (đồng hồ, khâu)' },
+      { id: 124, group: 'g4', kanji: '指す', kana: 'さす', hanviet: 'CHỈ', meaning: 'Chỉ (hướng, giờ)' },
+      { id: 125, group: 'g4', kanji: '倒れる', kana: 'たおれる', hanviet: 'ĐẢO', meaning: 'Đổ, ngã' },
+      { id: 126, group: 'g4', kanji: '貼る', kana: 'はる', hanviet: 'THIẾP', meaning: 'Dán lên' },
+      { id: 127, group: 'g4', kanji: '飾る', kana: 'かざる', hanviet: 'SỨC', meaning: 'Trang trí' },
+      { id: 128, group: 'g4', kanji: '並べる', kana: 'ならべる', hanviet: 'TỊNH', meaning: 'Xếp hàng, bày biện' },
+      { id: 129, group: 'g4', kanji: '植える', kana: 'うえる', hanviet: 'THỰC', meaning: 'Trồng (cây)' },
+      { id: 130, group: 'g4', kanji: '戻す', kana: 'もどす', hanviet: 'LỆ', meaning: 'Trả về vị trí cũ' },
+      { id: 131, group: 'g4', kanji: '纏める', kana: 'まとめる', hanviet: 'TRIỀN', meaning: 'Tóm tắt, gom lại' },
+      { id: 132, group: 'g4', kanji: '片付ける', kana: 'かたづける', hanviet: 'PHIẾN PHÓ', meaning: 'Dọn dẹp' },
+      { id: 133, group: 'g4', kanji: '決める', kana: 'きめる', hanviet: 'QUYẾT', meaning: 'Quyết định' },
+      { id: 134, group: 'g4', kanji: '知らせる', kana: 'しらせる', hanviet: 'TRI', meaning: 'Thông báo' },
+      { id: 135, group: 'g4', kanji: '相談する', kana: 'そうだんする', hanviet: 'TƯƠNG ĐÀM', meaning: 'Trao đổi, bàn bạc' },
+      { id: 136, group: 'g4', kanji: '予習する', kana: 'よしゅうする', hanviet: 'DỰ TẬP', meaning: 'Chuẩn bị bài mới' },
+      { id: 137, group: 'g4', kanji: '復習する', kana: 'ふくしゅうする', hanviet: 'PHỤC TẬP', meaning: 'Ôn tập bài cũ' },
+      { id: 138, group: 'g4', kanji: '授業', kana: 'じゅぎょう', hanviet: 'THỤ NGHIỆP', meaning: 'Giờ học' },
+      { id: 139, group: 'g4', kanji: '講義', kana: 'こうぎ', hanviet: 'GIẢNG NGHĨA', meaning: 'Bài giảng đại học' },
+      { id: 140, group: 'g4', kanji: '予定', kana: 'よてい', hanviet: 'DỰ ĐỊNH', meaning: 'Kế hoạch, dự định' },
+      { id: 141, group: 'g4', kanji: '案内書', kana: 'あんないしょ', hanviet: 'ÁN NỘI THƯ', meaning: 'Sách hướng dẫn' },
+      { id: 142, group: 'g4', kanji: '人形', kana: 'にんぎょう', hanviet: 'NHÂN HÌNH', meaning: 'Búp bê' },
+      { id: 143, group: 'g4', kanji: '花瓶', kana: 'かびん', hanviet: 'HOA BÌNH', meaning: 'Lọ hoa' },
+      { id: 144, group: 'g4', kanji: '鏡', kana: 'かがみ', hanviet: 'KÍNH', meaning: 'Cái gương' },
+      { id: 145, group: 'g4', kanji: '引き出し', kana: 'ひきだし', hanviet: 'DẪN XUẤT', meaning: 'Ngăn kéo' },
+      { id: 146, group: 'g4', kanji: '玄関', kana: 'げんかん', hanviet: 'HUYỀN QUAN', meaning: 'Cửa ra vào (sảnh)' },
+      { id: 147, group: 'g4', kanji: '廊下', kana: 'ろうか', hanviet: 'LANG HẠ', meaning: 'Hành lang' },
+      { id: 148, group: 'g4', kanji: '池', kana: 'いけ', hanviet: 'TRÌ', meaning: 'Cái ao' },
+      { id: 149, group: 'g4', kanji: '交番', kana: 'こうばん', hanviet: 'GIAO PHIÊN', meaning: 'Đồn cảnh sát' },
+      { id: 150, group: 'g4', kanji: '予定表', kana: 'よていひょう', hanviet: 'DỰ ĐỊNH BIỂU', meaning: 'Lịch trình, thời khóa biểu' },
+
+      // Nhóm 5 (Bài 31)
+      { id: 151, group: 'g5', kanji: '希望', kana: 'きぼう', hanviet: 'HY VỌNG', meaning: 'Hy vọng, nguyện vọng' },
+      { id: 152, group: 'g5', kanji: '丸い', kana: 'まるい', hanviet: 'HOÀN', meaning: 'Tròn' },
+      { id: 153, group: 'g5', kanji: '地球', kana: 'ちきゅう', hanviet: 'ĐỊA CẦU', meaning: 'Trái đất' },
+      { id: 154, group: 'g5', kanji: '嬉しい', kana: 'うれしい', hanviet: 'HỈ', meaning: 'Vui mừng' },
+      { id: 155, group: 'g5', kanji: '嫌', kana: 'いや', hanviet: 'HIỀM', meaning: 'Ghét, không thích' },
+      { id: 156, group: 'g5', kanji: '目が覚める', kana: 'めがさめる', hanviet: 'MỤC GIÁC', meaning: 'Tỉnh giấc' },
+      { id: 157, group: 'g5', kanji: '始まる', kana: 'はじまる', hanviet: 'THỦY', meaning: 'Bắt đầu' },
+      { id: 158, group: 'g5', kanji: '続ける', kana: 'つづける', hanviet: 'TỤC', meaning: 'Tiếp tục' },
+      { id: 159, group: 'g5', kanji: '見つける', kana: 'みつける', hanviet: 'KIẾN', meaning: 'Tìm thấy' },
+      { id: 160, group: 'g5', kanji: '受ける', kana: 'うける', hanviet: 'THỤ', meaning: 'Thi, nhận' },
+      { id: 161, group: 'g5', kanji: '入学する', kana: 'にゅうがくする', hanviet: 'NHẬP HỌC', meaning: 'Nhập học' },
+      { id: 162, group: 'g5', kanji: '卒業する', kana: 'そつぎょうする', hanviet: 'TỐT NGHIỆP', meaning: 'Tốt nghiệp' },
+      { id: 163, group: 'g5', kanji: '出席する', kana: 'しゅっせきする', hanviet: 'XUẤT TỊCH', meaning: 'Tham dự, có mặt' },
+      { id: 164, group: 'g5', kanji: '休憩する', kana: 'きゅうけいする', hanviet: 'HƯU KHẾ', meaning: 'Nghỉ giải lao' },
+      { id: 165, group: 'g5', kanji: '連休', kana: 'れんきゅう', hanviet: 'LIÊN HƯU', meaning: 'Kỳ nghỉ dài ngày' },
+      { id: 166, group: 'g5', kanji: '作文', kana: 'さくぶん', hanviet: 'TÁC VĂN', meaning: 'Bài tập làm văn' },
+      { id: 167, group: 'g5', kanji: '展覧会', kana: 'てんらんかい', hanviet: 'TRIỂN LÃM HỘI', meaning: 'Buổi triển lãm' },
+      { id: 168, group: 'g5', kanji: '結婚式', kana: 'けっこんしき', hanviet: 'KẾT HÔN THỨC', meaning: 'Lễ cưới' },
+      { id: 169, group: 'g5', kanji: 'お葬式', kana: 'おそうしき', hanviet: 'TÁNG THỨC', meaning: 'Đám tang' },
+      { id: 170, group: 'g5', kanji: '本社', kana: 'ほんしゃ', hanviet: 'BẢN XÃ', meaning: 'Trụ sở chính' },
+      { id: 171, group: 'g5', kanji: '支店', kana: 'してん', hanviet: 'CHI ĐIẾM', meaning: 'Chi nhánh' },
+      { id: 172, group: 'g5', kanji: '教会', kana: 'きょうかい', hanviet: 'GIÁO HỘI', meaning: 'Nhà thờ' },
+      { id: 173, group: 'g5', kanji: '大学院', kana: 'だいがくいん', hanviet: 'ĐẠI HỌC VIỆN', meaning: 'Trường cao học' },
+      { id: 174, group: 'g5', kanji: '動物園', kana: 'どうぶつえん', hanviet: 'ĐỘNG VẬT VIỆN', meaning: 'Vườn bách thú' },
+      { id: 175, group: 'g5', kanji: '温泉', kana: 'おんせん', hanviet: 'ÔN TUYỀN', meaning: 'Suối nước nóng' },
+      { id: 176, group: 'g5', kanji: 'お客様', kana: 'おきゃくさま', hanviet: 'KHÁCH DẠNG', meaning: 'Quý khách' },
+      { id: 177, group: 'g5', kanji: '都会', kana: 'とかい', hanviet: 'ĐÔ HỘI', meaning: 'Thành phố, đô thị' },
+      { id: 178, group: 'g5', kanji: '世界中', kana: 'せかいじゅう', hanviet: 'THẾ GIỚI TRUNG', meaning: 'Khắp thế giới' },
+      { id: 179, group: 'g5', kanji: '集まる', kana: 'あつまる', hanviet: 'TẬP', meaning: 'Tập trung' },
+      { id: 180, group: 'g5', kanji: '美しい', kana: 'うつくしい', hanviet: 'MỸ', meaning: 'Đẹp đẽ' },
+      { id: 181, group: 'g5', kanji: '自然', kana: 'しぜん', hanviet: 'TỰ NHIÊN', meaning: 'Thiên nhiên, tự nhiên' },
+
+      // Nhóm 6 (Bài 32)
+      { id: 182, group: 'g6', kanji: '成功する', kana: 'せいこうする', hanviet: 'THÀNH CÔNG', meaning: 'Thành công' },
+      { id: 183, group: 'g6', kanji: '失敗する', kana: 'しっぱいする', hanviet: 'THẤT BẠI', meaning: 'Thất bại' },
+      { id: 184, group: 'g6', kanji: '合格する', kana: 'ごうかくする', hanviet: 'HỢP CÁCH', meaning: 'Thi đỗ' },
+      { id: 185, group: 'g6', kanji: '晴れる', kana: 'はれる', hanviet: 'TÌNH', meaning: 'Trời nắng, quang đãng' },
+      { id: 186, group: 'g6', kanji: '曇る', kana: 'くもる', hanviet: 'ĐÀM', meaning: 'Trời nhiều mây' },
+      { id: 187, group: 'g6', kanji: '吹く', kana: 'ふく', hanviet: 'XUY', meaning: 'Thổi (gió)' },
+      { id: 188, group: 'g6', kanji: '治る', kana: 'なおる', hanviet: 'TRỊ', meaning: 'Khỏi bệnh' },
+      { id: 189, group: 'g6', kanji: '冷やす', kana: 'ひやす', hanviet: 'LÃNH', meaning: 'Làm lạnh, chườm lạnh' },
+      { id: 190, group: 'g6', kanji: '心配', kana: 'しんぱい', hanviet: 'TÂM PHỐI', meaning: 'Lo lắng' },
+      { id: 191, group: 'g6', kanji: '十分', kana: 'じゅうぶん', hanviet: 'THẬP PHÂN', meaning: 'Đầy đủ' },
+      { id: 192, group: 'g6', kanji: '可笑しい', kana: 'おかしい', hanviet: 'KHẢ TIẾU', meaning: 'Buồn cười, kỳ lạ' },
+      { id: 193, group: 'g6', kanji: '煩い', kana: 'うるさい', hanviet: 'PHIỀN', meaning: 'Ồn ào, phiền phức' },
+      { id: 194, group: 'g6', kanji: '太陽', kana: 'たいよう', hanviet: 'THÁI DƯƠNG', meaning: 'Mặt trời' },
+      { id: 195, group: 'g6', kanji: '星', kana: 'ほし', hanviet: 'TINH', meaning: 'Ngôi sao' },
+      { id: 196, group: 'g6', kanji: '風', kana: 'かぜ', hanviet: 'PHONG', meaning: 'Gió' },
+      { id: 197, group: 'g6', kanji: '水道', kana: 'すいどう', hanviet: 'THỦY ĐẠO', meaning: 'Nước máy' },
+      { id: 198, group: 'g6', kanji: '今夜', kana: 'こんや', hanviet: 'KIM DẠ', meaning: 'Đêm nay' },
+      { id: 199, group: 'g6', kanji: '夕方', kana: 'ゆうがた', hanviet: 'TỊCH PHƯƠNG', meaning: 'Chiều tối' },
+      { id: 200, group: 'g6', kanji: '元気', kana: 'げんき', hanviet: 'NGUYÊN KHÍ', meaning: 'Khỏe mạnh' },
+      { id: 201, group: 'g6', kanji: '胃', kana: 'い', hanviet: 'VỊ', meaning: 'Dạ dày' },
+      { id: 202, group: 'g6', kanji: '働きすぎ', kana: 'はたらきすぎ', hanviet: 'ĐỘNG', meaning: 'Làm việc quá sức' },
+      { id: 203, group: 'g6', kanji: '無理', kana: 'むり', hanviet: 'VÔ LÝ', meaning: 'Quá sức, vô lý' },
+      { id: 204, group: 'g6', kanji: '宝くじ', kana: 'たからくじ', hanviet: 'BẢO', meaning: 'Vé số' },
+      { id: 205, group: 'g6', kanji: '当たる', kana: 'あたる', hanviet: 'ĐƯƠNG', meaning: 'Trúng (xổ số)' },
+      { id: 206, group: 'g6', kanji: '健康', kana: 'けんこう', hanviet: 'KIỆN KHANG', meaning: 'Sức khỏe' },
+      { id: 207, group: 'g6', kanji: '恋愛', kana: 'れんあい', hanviet: 'LUYẾN ÁI', meaning: 'Tình yêu' },
+      { id: 208, group: 'g6', kanji: '恋人', kana: 'こいびと', hanviet: 'LUYẾN NHÂN', meaning: 'Người yêu' },
+      { id: 209, group: 'g6', kanji: 'お金持ち', kana: 'おかねもち', hanviet: 'KIM TRÌ', meaning: 'Người giàu có' },
+
+      // Nhóm 7 (Bài 33-34)
+      { id: 210, group: 'g7', kanji: '逃げる', kana: 'にげる', hanviet: 'ĐÀO', meaning: 'Bỏ chạy, trốn thoát' },
+      { id: 211, group: 'g7', kanji: '騒ぐ', kana: 'さわぐ', hanviet: 'TAO', meaning: 'Làm ồn, náo loạn' },
+      { id: 212, group: 'g7', kanji: '諦める', kana: 'あきらめる', hanviet: 'ĐẾ', meaning: 'Từ bỏ, đầu hàng' },
+      { id: 213, group: 'g7', kanji: '投げる', kana: 'なげる', hanviet: 'ĐẦU', meaning: 'Ném' },
+      { id: 214, group: 'g7', kanji: '守る', kana: 'まもる', hanviet: 'THỦ', meaning: 'Tuân thủ, bảo vệ' },
+      { id: 215, group: 'g7', kanji: '上げる', kana: 'あげる', hanviet: 'THƯỢNG', meaning: 'Nâng lên, tăng lên' },
+      { id: 216, group: 'g7', kanji: '下げる', kana: 'さげる', hanviet: 'HẠ', meaning: 'Hạ xuống, giảm xuống' },
+      { id: 217, group: 'g7', kanji: '伝える', kana: 'つたえる', hanviet: 'TRUYỀN', meaning: 'Truyền đạt, nhắn lại' },
+      { id: 218, group: 'g7', kanji: '注意する', kana: 'ちゅういする', hanviet: 'CHÚ Ý', meaning: 'Chú ý, nhắc nhở' },
+      { id: 219, group: 'g7', kanji: '駄目', kana: 'だめ', hanviet: 'ĐẢ MỤC', meaning: 'Không được, hỏng' },
+      { id: 220, group: 'g7', kanji: '席', kana: 'せき', hanviet: 'TỊCH', meaning: 'Chỗ ngồi, ghế' },
+      { id: 221, group: 'g7', kanji: '洗濯機', kana: 'せんたくき', hanviet: 'TẨY TRẠC CƠ', meaning: 'Máy giặt' },
+      { id: 222, group: 'g7', kanji: '規則', kana: 'きそく', hanviet: 'QUY TẮC', meaning: 'Quy tắc, kỷ luật' },
+      { id: 223, group: 'g7', kanji: '使用禁止', kana: 'しようきんし', hanviet: 'SỬ DỤNG CẤM CHỈ', meaning: 'Cấm sử dụng' },
+      { id: 224, group: 'g7', kanji: '立入禁止', kana: 'たちいりきんし', hanviet: 'LẬP NHẬP CẤM CHỈ', meaning: 'Cấm vào' },
+      { id: 225, group: 'g7', kanji: '入り口', kana: 'いりぐち', hanviet: 'NHẬP KHẨU', meaning: 'Cửa vào, lối vào' },
+      { id: 226, group: 'g7', kanji: '出口', kana: 'でぐち', hanviet: 'XUẤT KHẨU', meaning: 'Cửa ra, lối ra' },
+      { id: 227, group: 'g7', kanji: '非常口', kana: 'ひじょうぐち', hanviet: 'PHI THƯỜNG KHẨU', meaning: 'Cửa thoát hiểm' },
+      { id: 228, group: 'g7', kanji: '本日休業', kana: 'ほんじつきゅうぎょう', hanviet: 'BẢN NHẬT HƯU NGHIỆP', meaning: 'Hôm nay nghỉ bán' },
+      { id: 229, group: 'g7', kanji: '営業中', kana: 'えいぎょうちゅう', hanviet: 'DOANH NGHIỆP TRUNG', meaning: 'Đang mở cửa kinh doanh' },
+      { id: 230, group: 'g7', kanji: '駐車違反', kana: 'ちゅうしゃいはん', hanviet: 'TRÚ XA VI PHẢN', meaning: 'Đỗ xe trái phép' },
+      { id: 231, group: 'g7', kanji: '警察', kana: 'けいさつ', hanviet: 'CẢNH SÁT', meaning: 'Cảnh sát' },
+      { id: 232, group: 'g7', kanji: '罰金', kana: 'ばっきん', hanviet: 'PHẠT KIM', meaning: 'Tiền phạt' },
+      { id: 233, group: 'g7', kanji: '電報', kana: 'でんぽう', hanviet: 'ĐIỆN BÁO', meaning: 'Điện báo' },
+      { id: 234, group: 'g7', kanji: '急用', kana: 'きゅうよう', hanviet: 'CẤP DỤNG', meaning: 'Việc gấp' },
+      { id: 235, group: 'g7', kanji: '危篤', kana: 'きとく', hanviet: 'NGUY ĐỐC', meaning: 'Nguy kịch (bệnh)' },
+      { id: 236, group: 'g7', kanji: '重い病気', kana: 'おもいびょうき', hanviet: 'TRỌNG BỆNH KHÍ', meaning: 'Bệnh nặng' },
+      { id: 237, group: 'g7', kanji: '留守', kana: 'るす', hanviet: 'LƯU THỦ', meaning: 'Vắng nhà' },
+      { id: 238, group: 'g7', kanji: '留守番', kana: 'るすばん', hanviet: 'LƯU THỦ PHIÊN', meaning: 'Trông nhà' },
+      { id: 239, group: 'g7', kanji: 'お祝い', kana: 'おいわい', hanviet: 'CHÚC', meaning: 'Chúc mừng, quà mừng' },
+      { id: 240, group: 'g7', kanji: '亡くなる', kana: 'なくなる', hanviet: 'VONG', meaning: 'Qua đời, mất' },
+      { id: 241, group: 'g7', kanji: '悲しみ', kana: 'かなしみ', hanviet: 'BI', meaning: 'Nỗi buồn' },
+      { id: 242, group: 'g7', kanji: '利用する', kana: 'りようする', hanviet: 'LỢI DỤNG', meaning: 'Sử dụng, tận dụng' },
+      { id: 243, group: 'g7', kanji: '磨く', kana: 'みがく', hanviet: 'MA', meaning: 'Đánh (răng), mài bóng' },
+      { id: 244, group: 'g7', kanji: '組み立てる', kana: 'くみたてる', hanviet: 'TỔ LẬP', meaning: 'Lắp ráp' },
+      { id: 245, group: 'g7', kanji: '質問する', kana: 'しつもんする', hanviet: 'CHẤT VẤN', meaning: 'Đặt câu hỏi' },
+      { id: 246, group: 'g7', kanji: '細い', kana: 'ほそい', hanviet: 'TẾ', meaning: 'Gầy, thon, mảnh' },
+      { id: 247, group: 'g7', kanji: '太い', kana: 'ふとい', hanviet: 'THÁI', meaning: 'Béo, to dày' },
+      { id: 248, group: 'g7', kanji: '家具', kana: 'かぐ', hanviet: 'GIA CỤ', meaning: 'Đồ nội thất' },
+      { id: 249, group: 'g7', kanji: '説明書', kana: 'せつめいしょ', hanviet: 'THUYẾT MINH THƯ', meaning: 'Sách hướng dẫn sử dụng' },
+      { id: 250, group: 'g7', kanji: '矢印', kana: 'やじるし', hanviet: 'THỈ ẤN', meaning: 'Dấu mũi tên' },
+
+      // Nhóm 8 (Bài 35)
+      { id: 251, group: 'g8', kanji: '黒', kana: 'くろ', hanviet: 'HẮC', meaning: 'Màu đen' },
+      { id: 252, group: 'g8', kanji: '白', kana: 'しろ', hanviet: 'BẠCH', meaning: 'Màu trắng' },
+      { id: 253, group: 'g8', kanji: '赤', kana: 'あか', hanviet: 'XÍCH', meaning: 'Màu đỏ' },
+      { id: 254, group: 'g8', kanji: '青', kana: 'あお', hanviet: 'THANH', meaning: 'Màu xanh da trời' },
+      { id: 255, group: 'g8', kanji: '紺', kana: 'こん', hanviet: 'CÁM', meaning: 'Màu xanh lam đậm' },
+      { id: 256, group: 'g8', kanji: '黄色', kana: 'きいろ', hanviet: 'HOÀNG SẮC', meaning: 'Màu vàng' },
+      { id: 257, group: 'g8', kanji: '茶色', kana: 'ちゃいろ', hanviet: 'TRÀ SẮC', meaning: 'Màu nâu' },
+      { id: 258, group: 'g8', kanji: '昨夜', kana: 'ゆうべ', hanviet: 'TÁC DẠ', meaning: 'Đêm qua' },
+      { id: 259, group: 'g8', kanji: '茶道', kana: 'さどう', hanviet: 'TRÀ ĐẠO', meaning: 'Trà đạo' },
+      { id: 260, group: 'g8', kanji: '載せる', kana: 'のせる', hanviet: 'TẢI', meaning: 'Đặt lên, đăng tải' },
+      { id: 261, group: 'g8', kanji: '苦い', kana: 'にがい', hanviet: 'KHỔ', meaning: 'Đắng' },
+      { id: 262, group: 'g8', kanji: '材料', kana: 'ざいりょう', hanviet: 'TÀI LIỆU', meaning: 'Nguyên liệu' },
+      { id: 263, group: 'g8', kanji: '鳥肉', kana: 'とりにく', hanviet: 'ĐIỂU NHỤC', meaning: 'Thịt gà' },
+      { id: 264, group: 'g8', kanji: '調味料', kana: 'ちょうみりょう', hanviet: 'ĐIỀU VỊ LIỆU', meaning: 'Gia vị' },
+      { id: 265, group: 'g8', kanji: '鍋', kana: 'なべ', hanviet: 'OA', meaning: 'Cái nồi, lẩu' },
+      { id: 266, group: 'g8', kanji: '煮る', kana: 'にる', hanviet: 'CHỬ', meaning: 'Nấu, ninh, luộc' },
+      { id: 267, group: 'g8', kanji: '丼', kana: 'どんぶり', hanviet: 'TỈNH', meaning: 'Cái bát tô' },
+      { id: 268, group: 'g8', kanji: '咲く', kana: 'さく', hanviet: 'TIẾU', meaning: 'Nở (hoa)' },
+      { id: 269, group: 'g8', kanji: '変わる', kana: 'かわる', hanviet: 'BIẾN', meaning: 'Thay đổi' },
+      { id: 270, group: 'g8', kanji: '拾う', kana: 'ひろう', hanviet: 'THẬP', meaning: 'Nhặt lên' },
+      { id: 271, group: 'g8', kanji: '楽', kana: 'らく', hanviet: 'LẠC', meaning: 'Thoải mái, nhàn hạ' },
+      { id: 272, group: 'g8', kanji: '正しい', kana: 'ただしい', hanviet: 'CHÍNH', meaning: 'Chính xác, đúng đắn' },
+      { id: 273, group: 'g8', kanji: '珍しい', kana: 'めずらしい', hanviet: 'TRÂN', meaning: 'Hiếm có, lạ' },
+      { id: 274, group: 'g8', kanji: '島', kana: 'しま', hanviet: 'ĐẢO', meaning: 'Hòn đảo' },
+      { id: 275, group: 'g8', kanji: '港', kana: 'みなと', hanviet: 'CẢNG', meaning: 'Bến cảng' },
+      { id: 276, group: 'g8', kanji: '近所', kana: 'きんじょ', hanviet: 'CẬN SỞ', meaning: 'Hàng xóm, lân cận' },
+      { id: 277, group: 'g8', kanji: '屋上', kana: 'おくじょう', hanviet: 'ỐC THƯỢNG', meaning: 'Sân thượng, mái nhà' },
+      { id: 278, group: 'g8', kanji: '海外', kana: 'かいがい', hanviet: 'HẢI NGOẠI', meaning: 'Nước ngoài' },
+
+      // Nhóm 9 (Bài 36-38)
+      { id: 279, group: 'g9', kanji: '機会', kana: 'きかい', hanviet: 'CƠ HỘI', meaning: 'Cơ hội' },
+      { id: 280, group: 'g9', kanji: '許可', kana: 'きょか', hanviet: 'HỨA KHẢ', meaning: 'Giấy phép, sự cho phép' },
+      { id: 281, group: 'g9', kanji: '操作', kana: 'そうさ', hanviet: 'THAO TÁC', meaning: 'Thao tác, vận hành' },
+      { id: 282, group: 'g9', kanji: '方法', kana: 'ほうほう', hanviet: 'PHƯƠNG PHÁP', meaning: 'Phương pháp, cách thức' },
+      { id: 283, group: 'g9', kanji: '設備', kana: 'せつび', hanviet: 'THIẾT BỊ', meaning: 'Thiết bị' },
+      { id: 284, group: 'g9', kanji: '旅行社', kana: 'りょこうしゃ', hanviet: 'LỮ HÀNH XÃ', meaning: 'Công ty du lịch' },
+      { id: 285, group: 'g9', kanji: '詳しい', kana: 'くわしい', hanviet: 'TƯỜNG', meaning: 'Chi tiết, tường tận' },
+      { id: 286, group: 'g9', kanji: '必要', kana: 'ひつよう', hanviet: 'TẤT YẾU', meaning: 'Cần thiết' },
+      { id: 287, group: 'g9', kanji: '貯金する', kana: 'ちょきんする', hanviet: 'TRỮ KIM', meaning: 'Tiết kiệm tiền' },
+      { id: 288, group: 'g9', kanji: '痩せる', kana: 'やせる', hanviet: 'SẤU', meaning: 'Gầy đi' },
+      { id: 289, group: 'g9', kanji: '過ぎる', kana: 'すぎる', hanviet: 'QUÁ', meaning: 'Quá, trôi qua' },
+      { id: 290, group: 'g9', kanji: '慣れる', kana: 'なれる', hanviet: 'QUÁN', meaning: 'Làm quen với' },
+      { id: 291, group: 'g9', kanji: '硬い', kana: 'かたい', hanviet: 'NGẠNH', meaning: 'Cứng' },
+      { id: 292, group: 'g9', kanji: '軟らかい', kana: 'やわらかい', hanviet: 'NHUYỄN', meaning: 'Mềm' },
+      { id: 293, group: 'g9', kanji: '工場', kana: 'こうじょう', hanviet: 'CÔNG TRƯỜNG', meaning: 'Nhà máy, công xưởng' },
+      { id: 294, group: 'g9', kanji: '剣道', kana: 'けんどう', hanviet: 'KIẾM ĐẠO', meaning: 'Kiếm đạo' },
+      { id: 295, group: 'g9', kanji: '必ず', kana: 'かならず', hanviet: 'TẤT', meaning: 'Nhất định' },
+      { id: 296, group: 'g9', kanji: '絶対に', kana: 'ぜったいに', hanviet: 'TUYỆT ĐỐI', meaning: 'Tuyệt đối' },
+      { id: 297, group: 'g9', kanji: '特別', kana: 'とくべつ', hanviet: 'ĐẶC BIỆT', meaning: 'Đặc biệt' },
+      { id: 298, group: 'g9', kanji: '水泳', kana: 'すいえい', hanviet: 'THỦY VỊNH', meaning: 'Bơi lội' },
+      { id: 299, group: 'g9', kanji: '気持ち', kana: 'きもち', hanviet: 'KHÍ TRÌ', meaning: 'Cảm giác, tâm trạng' },
+      { id: 300, group: 'g9', kanji: '乗り物', kana: 'のりもの', hanviet: 'THỪA VẬT', meaning: 'Phương tiện giao thông' },
+      { id: 301, group: 'g9', kanji: '歴史', kana: 'れきし', hanviet: 'LỊCH SỬ', meaning: 'Lịch sử' },
+      { id: 302, group: 'g9', kanji: '世紀', kana: 'せいき', hanviet: 'THẾ KỶ', meaning: 'Thế kỷ' },
+      { id: 303, group: 'g9', kanji: '遠く', kana: 'とおく', hanviet: 'VIỄN', meaning: 'Ở xa' },
+      { id: 304, group: 'g9', kanji: '運ぶ', kana: 'はこぶ', hanviet: 'VẬN', meaning: 'Vận chuyển, mang vác' },
+      { id: 305, group: 'g9', kanji: '安全', kana: 'あんぜん', hanviet: 'AN TOÀN', meaning: 'An toàn' },
+      { id: 306, group: 'g9', kanji: '褒める', kana: 'ほめる', hanviet: 'BAO', meaning: 'Khen ngợi' },
+      { id: 307, group: 'g9', kanji: '誘う', kana: 'さそう', hanviet: 'DỤ', meaning: 'Mời, rủ rê' },
+      { id: 308, group: 'g9', kanji: '起こす', kana: 'おこす', hanviet: 'KHỞI', meaning: 'Đánh thức' },
+      { id: 309, group: 'g9', kanji: '招待する', kana: 'しょうたいする', hanviet: 'CHIÊU ĐÃI', meaning: 'Mời, chiêu đãi' },
+      { id: 310, group: 'g9', kanji: '頼む', kana: 'たのむ', hanviet: 'LẠI', meaning: 'Nhờ cậy' },
+      { id: 311, group: 'g9', kanji: '踏む', kana: 'ふむ', hanviet: 'ĐẠP', meaning: 'Giẫm lên' },
+      { id: 312, group: 'g9', kanji: '行う', kana: 'おこなう', hanviet: 'HÀNH', meaning: 'Tổ chức, tiến hành' },
+      { id: 313, group: 'g9', kanji: '輸出する', kana: 'ゆしゅつする', hanviet: 'THÂU XUẤT', meaning: 'Xuất khẩu' },
+      { id: 314, group: 'g9', kanji: '輸入する', kana: 'ゆにゅうする', hanviet: 'THÂU NHẬP', meaning: 'Nhập khẩu' },
+      { id: 315, group: 'g9', kanji: '翻訳する', kana: 'ほんやくする', hanviet: 'PHIÊN DỊCH', meaning: 'Biên dịch' },
+      { id: 316, group: 'g9', kanji: '発明する', kana: 'はつめいする', hanviet: 'PHÁT MINH', meaning: 'Phát minh' },
+      { id: 317, group: 'g9', kanji: '発見する', kana: 'はっけんする', hanviet: 'PHÁT KIẾN', meaning: 'Phát hiện' },
+      { id: 318, group: 'g9', kanji: '設計する', kana: 'せっけいする', hanviet: 'THIẾT KẾ', meaning: 'Thiết kế' },
+      { id: 319, group: 'g9', kanji: '米', kana: 'こめ', hanviet: 'MỄ', meaning: 'Gạo' },
+      { id: 320, group: 'g9', kanji: '麦', kana: 'むぎ', hanviet: 'MẠCH', meaning: 'Lúa mạch' },
+      { id: 321, group: 'g9', kanji: '石油', kana: 'せきゆ', hanviet: 'THẠCH DU', meaning: 'Dầu mỏ' },
+      { id: 322, group: 'g9', kanji: '泥棒', kana: 'どろぼう', hanviet: 'NÊ BỔNG', meaning: 'Kẻ trộm' },
+      { id: 323, group: 'g9', kanji: '建築家', kana: 'けんちくか', hanviet: 'KIẾN TRÚC GIA', meaning: 'Kiến trúc sư' },
+      { id: 324, group: 'g9', kanji: '科学者', kana: 'かがくしゃ', hanviet: 'KHOA HỌC GIẢ', meaning: 'Nhà khoa học' },
+      { id: 325, group: 'g9', kanji: '技術', kana: 'ぎじゅつ', hanviet: 'KỸ THUẬT', meaning: 'Kỹ thuật' },
+      { id: 326, group: 'g9', kanji: '土地', kana: 'とち', hanviet: 'THỔ ĐỊA', meaning: 'Đất đai' },
+      { id: 327, group: 'g9', kanji: '騒音', kana: 'そうおん', hanviet: 'TAO ÂM', meaning: 'Tiếng ồn' },
+      { id: 328, group: 'g9', kanji: '豪華', kana: 'ごうか', hanviet: 'HÀO HOA', meaning: 'Sang trọng, hào hoa' },
+      { id: 329, group: 'g9', kanji: '彫刻', kana: 'ちょうこく', hanviet: 'ĐIÊU KHẮC', meaning: 'Điêu khắc' },
+      { id: 330, group: 'g9', kanji: '眠る', kana: 'ねむる', hanviet: 'MIÊN', meaning: 'Ngủ' },
+      { id: 331, group: 'g9', kanji: '仲間', kana: 'なかま', hanviet: 'TRỌNG GIAN', meaning: 'Bạn bè, đồng nghiệp' },
+      { id: 332, group: 'g9', kanji: '一生懸命', kana: 'いっしょうけんめい', hanviet: 'SINH HUYỀN MỆNH', meaning: 'Chăm chỉ, hết sức mình' },
+      { id: 333, group: 'g9', kanji: '育てる', kana: 'そだてる', hanviet: 'DỤC', meaning: 'Nuôi dưỡng, trồng' },
+      { id: 334, group: 'g9', kanji: '入院する', kana: 'にゅういんする', hanviet: 'NHẬP VIỆN', meaning: 'Nhập viện' },
+      { id: 335, group: 'g9', kanji: '退院する', kana: 'たいいんする', hanviet: 'THOÁI VIỆN', meaning: 'Xuất viện' },
+      { id: 336, group: 'g9', kanji: '赤ちゃん', kana: 'あかちゃん', hanviet: 'XÍCH', meaning: 'Em bé' },
+      { id: 337, group: 'g9', kanji: '小学校', kana: 'しょうがっこう', hanviet: 'TIỂU HỌC HIỆU', meaning: 'Trường tiểu học' },
+      { id: 338, group: 'g9', kanji: '中学校', kana: 'ちゅうがっこう', hanviet: 'TRUNG HỌC HIỆU', meaning: 'Trường THCS' },
+      { id: 339, group: 'g9', kanji: '海岸', kana: 'かいがん', hanviet: 'HẢI NGẠN', meaning: 'Bờ biển' },
+      { id: 340, group: 'g9', kanji: '書類', kana: 'しょるい', hanviet: 'THƯ LOẠI', meaning: 'Giấy tờ, tài liệu' },
+      { id: 341, group: 'g9', kanji: '電源', kana: 'でんげん', hanviet: 'ĐIỆN NGUYÊN', meaning: 'Nguồn điện' },
+      { id: 342, group: 'g9', kanji: '研究室', kana: 'けんきゅうしつ', hanviet: 'NGHIÊN CỨU THẤT', meaning: 'Phòng nghiên cứu' },
+      { id: 343, group: 'g9', kanji: '整理する', kana: 'せいりする', hanviet: 'CHỈNH LÝ', meaning: 'Sắp xếp gọn gàng' },
+      { id: 344, group: 'g9', kanji: '姉妹', kana: 'しまい', hanviet: 'TỶ MUỘI', meaning: 'Chị em gái' },
+      { id: 345, group: 'g9', kanji: '性格', kana: 'せいかく', hanviet: 'TÍNH CÁCH', meaning: 'Tính cách' },
+      { id: 346, group: 'g9', kanji: '喧嘩する', kana: 'けんかする', hanviet: 'HUYÊN HOA', meaning: 'Cãi nhau' },
+
+      // Nhóm 10 (Bài 39-44)
+      { id: 347, group: 'g10', kanji: '安心する', kana: 'あんしんする', hanviet: 'AN TÂM', meaning: 'Yên tâm' },
+      { id: 348, group: 'g10', kanji: '遅刻する', kana: 'ちこくする', hanviet: 'TRÌ KHẮC', meaning: 'Đến muộn' },
+      { id: 349, group: 'g10', kanji: '早退する', kana: 'そうたいする', hanviet: 'TẢO THOÁI', meaning: 'Về sớm' },
+      { id: 350, group: 'g10', kanji: '複雑', kana: 'ふくざつ', hanviet: 'PHỨC TẠP', meaning: 'Phức tạp' },
+      { id: 351, group: 'g10', kanji: '邪魔', kana: 'じゃま', hanviet: 'TÀ MA', meaning: 'Cản trở, phiền nhiễu' },
+      { id: 352, group: 'g10', kanji: '台風', kana: 'たいふう', hanviet: 'ĐÀI PHONG', meaning: 'Cơn bão' },
+      { id: 353, group: 'g10', kanji: '火事', kana: 'かじ', hanviet: 'HỎA SỰ', meaning: 'Hỏa hoạn' },
+      { id: 354, group: 'g10', kanji: '事故', kana: 'じこ', hanviet: 'SỰ CỐ', meaning: 'Tai nạn, sự cố' },
+      { id: 355, group: 'g10', kanji: '出発する', kana: 'しゅっぱつする', hanviet: 'XUẤT PHÁT', meaning: 'Xuất phát' },
+      { id: 356, group: 'g10', kanji: '到着する', kana: 'とうちゃくする', hanviet: 'ĐÁO TRƯỚC', meaning: 'Đến nơi' },
+      { id: 357, group: 'g10', kanji: '危険', kana: 'きけん', hanviet: 'NGUY HIỂM', meaning: 'Nguy hiểm' },
+      { id: 358, group: 'g10', kanji: '忘年会', kana: 'ぼうねんかい', hanviet: 'VONG NIÊN HỘI', meaning: 'Tiệc tất niên' },
+      { id: 359, group: 'g10', kanji: '新年会', kana: 'しんねんかい', hanviet: 'TÂN NIÊN HỘI', meaning: 'Tiệc tân niên' },
+      { id: 360, group: 'g10', kanji: '返事', kana: 'へんじ', hanviet: 'PHẢN SỰ', meaning: 'Hồi âm, trả lời' },
+      { id: 361, group: 'g10', kanji: '間違い', kana: 'まちがい', hanviet: 'GIAN VI', meaning: 'Sai lầm, lỗi' },
+      { id: 362, group: 'g10', kanji: '成績', kana: 'せいせき', hanviet: 'THÀNH TÍCH', meaning: 'Thành tích' },
+      { id: 363, group: 'g10', kanji: '事件', kana: 'じけん', hanviet: 'SỰ KIỆN', meaning: 'Vụ án, sự kiện' },
+      { id: 364, group: 'g10', kanji: '犯人', kana: 'はんにん', hanviet: 'PHẠM NHÂN', meaning: 'Thủ phạm' },
+      { id: 365, group: 'g10', kanji: '親切', kana: 'しんせつ', hanviet: 'THÂN THIẾT', meaning: 'Thân thiện, tốt bụng' },
+      { id: 366, group: 'g10', kanji: '可愛い', kana: 'かわいい', hanviet: 'KHẢ ÁI', meaning: 'Đáng yêu, dễ thương' },
+      { id: 367, group: 'g10', kanji: '興味', kana: 'きょうみ', hanviet: 'HƯNG VỊ', meaning: 'Hứng thú, quan tâm' },
+      { id: 368, group: 'g10', kanji: '情報', kana: 'じょうほう', hanviet: 'TÌNH BÁO', meaning: 'Thông tin' },
+      { id: 369, group: 'g10', kanji: '文法', kana: 'ぶんぽう', hanviet: 'VĂN PHÁP', meaning: 'Ngữ pháp' },
+      { id: 370, group: 'g10', kanji: '発音', kana: 'はつおん', hanviet: 'PHÁT ÂM', meaning: 'Phát âm' },
+      { id: 371, group: 'g10', kanji: '指輪', kana: 'ゆびわ', hanviet: 'CHỈ LUÂN', meaning: 'Chiếc nhẫn' },
+      { id: 372, group: 'g10', kanji: '祖父', kana: 'そふ', hanviet: 'TỔ PHỤ', meaning: 'Ông (nội/ngoại)' },
+      { id: 373, group: 'g10', kanji: '祖母', kana: 'そぼ', hanviet: 'TỔ MẪU', meaning: 'Bà (nội/ngoại)' },
+      { id: 374, group: 'g10', kanji: '弁護士', kana: 'べんごし', hanviet: 'BIỆN HỘ SĨ', meaning: 'Luật sư' },
+      { id: 375, group: 'g10', kanji: '音楽家', kana: 'おんがくか', hanviet: 'ÂM NHẠC GIA', meaning: 'Nhạc sĩ' },
+      { id: 376, group: 'g10', kanji: '教育', kana: 'きょういく', hanviet: 'GIÁO DỤC', meaning: 'Giáo dục' },
+      { id: 377, group: 'g10', kanji: '文化', kana: 'ぶんか', hanviet: 'VĂN HÓA', meaning: 'Văn hóa' },
+      { id: 378, group: 'g10', kanji: '社会', kana: 'しゃかい', hanviet: 'XÃ HỘI', meaning: 'Xã hội' },
+      { id: 379, group: 'g10', kanji: '法律', kana: 'ほうりつ', hanviet: 'PHÁP LUẬT', meaning: 'Pháp luật' },
+      { id: 380, group: 'g10', kanji: '戦争', kana: 'せんそう', hanviet: 'CHIẾN TRANH', meaning: 'Chiến tranh' },
+      { id: 381, group: 'g10', kanji: '平和', kana: 'へいわ', hanviet: 'BÌNH HÒA', meaning: 'Hòa bình' },
+      { id: 382, group: 'g10', kanji: '目的', kana: 'もくてき', hanviet: 'MỤC ĐÍCH', meaning: 'Mục đích' },
+      { id: 383, group: 'g10', kanji: '関係', kana: 'かんけい', hanviet: 'QUAN HỆ', meaning: 'Quan hệ' },
+      { id: 384, group: 'g10', kanji: '調査', kana: 'ちょうさ', hanviet: 'ĐIỀU TRA', meaning: 'Điều tra, khảo sát' },
+      { id: 385, group: 'g10', kanji: '丈夫', kana: 'じょうぶ', hanviet: 'TRƯỢNG PHU', meaning: 'Khỏe mạnh, bền chắc' },
+      { id: 386, group: 'g10', kanji: '幸せ', kana: 'しあわせ', hanviet: 'HẠNH', meaning: 'Hạnh phúc' },
+      { id: 387, group: 'g10', kanji: '暖房', kana: 'だんぼう', hanviet: 'NOÃN PHÒNG', meaning: 'Máy sưởi' },
+      { id: 388, group: 'g10', kanji: '冷房', kana: 'れいぼう', hanviet: 'LÃNH PHÒNG', meaning: 'Máy điều hòa' },
+      { id: 389, group: 'g10', kanji: '年齢', kana: 'ねんれい', hanviet: 'NIÊN LINH', meaning: 'Tuổi tác' },
+      { id: 390, group: 'g10', kanji: '収入', kana: 'しゅうにゅう', hanviet: 'THU NHẬP', meaning: 'Thu nhập' },
+      { id: 391, group: 'g10', kanji: '泣く', kana: 'なく', hanviet: 'KHẤP', meaning: 'Khóc' },
+      { id: 392, group: 'g10', kanji: '笑う', kana: 'わらう', hanviet: 'TIẾU', meaning: 'Cười' },
+      { id: 393, group: 'g10', kanji: '乾く', kana: 'かわく', hanviet: 'CAN', meaning: 'Khô' },
+      { id: 394, group: 'g10', kanji: '濡れる', kana: 'ぬれる', hanviet: 'NHU', meaning: 'Ướt' },
+      { id: 395, group: 'g10', kanji: '丁寧', kana: 'ていねい', hanviet: 'ĐINH NINH', meaning: 'Lịch sự, cẩn thận' },
+      { id: 396, group: 'g10', kanji: '空気', kana: 'くうき', hanviet: 'KHÔNG KHÍ', meaning: 'Không khí' },
+      { id: 397, group: 'g10', kanji: '涙', kana: 'なみだ', hanviet: 'LỆ', meaning: 'Nước mắt' },
+      { id: 398, group: 'g10', kanji: '和食', kana: 'わしょく', hanviet: 'HÒA THỰC', meaning: 'Món ăn Nhật Bản' },
+      { id: 399, group: 'g10', kanji: '洋食', kana: 'ようしょく', hanviet: 'DƯƠNG THỰC', meaning: 'Món ăn Âu Mỹ' },
+
+      // Nhóm 11 (Bài 45-50)
+      { id: 400, group: 'g11', kanji: '理由', kana: 'りゆう', hanviet: 'LÝ DO', meaning: 'Lý do' },
+      { id: 401, group: 'g11', kanji: '順序', kana: 'じゅんじょ', hanviet: 'THUẬN TỰ', meaning: 'Thứ tự, trình tự' },
+      { id: 402, group: 'g11', kanji: '表現', kana: 'ひょうげん', hanviet: 'BIỂU HIỆN', meaning: 'Cách diễn đạt' },
+      { id: 403, group: 'g11', kanji: '別れる', kana: 'わかれる', hanviet: 'BIỆT', meaning: 'Chia tay, từ biệt' },
+      { id: 404, group: 'g11', kanji: '謝る', kana: 'あやまる', hanviet: 'TẠ', meaning: 'Xin lỗi, tạ tội' },
+      { id: 405, group: 'g11', kanji: '信じる', kana: 'しんじる', hanviet: 'TÍN', meaning: 'Tin tưởng' },
+      { id: 406, group: 'g11', kanji: '用意する', kana: 'よういする', hanviet: 'DỤNG Ý', meaning: 'Chuẩn bị' },
+      { id: 407, group: 'g11', kanji: '保証書', kana: 'ほしょうしょ', hanviet: 'BẢO CHỨNG THƯ', meaning: 'Giấy bảo hành' },
+      { id: 408, group: 'g11', kanji: '領収書', kana: 'りょうしゅうしょ', hanviet: 'LÃNH THU THƯ', meaning: 'Hóa đơn' },
+      { id: 409, group: 'g11', kanji: '贈り物', kana: 'おくりもの', hanviet: 'TẶNG VẬT', meaning: 'Quà tặng' },
+      { id: 410, group: 'g11', kanji: '中止', kana: 'ちゅうし', hanviet: 'TRUNG CHỈ', meaning: 'Đình chỉ, hủy bỏ' },
+      { id: 411, group: 'g11', kanji: '優勝する', kana: 'ゆうしょうする', hanviet: 'ƯU THẮNG', meaning: 'Vô địch' },
+      { id: 412, group: 'g11', kanji: '大学生', kana: 'だいがくせい', hanviet: 'ĐẠI HỌC SINH', meaning: 'Sinh viên đại học' },
+      { id: 413, group: 'g11', kanji: '回答', kana: 'かいとう', hanviet: 'HỒI ĐÁP', meaning: 'Câu trả lời' },
+      { id: 414, group: 'g11', kanji: '原因', kana: 'げんいん', hanviet: 'NGUYÊN NHÂN', meaning: 'Nguyên nhân' },
+      { id: 415, group: 'g11', kanji: '注射', kana: 'ちゅうしゃ', hanviet: 'CHÚ XẠ', meaning: 'Tiêm thuốc' },
+      { id: 416, group: 'g11', kanji: '食欲', kana: 'しょくよく', hanviet: 'THỰC DỤC', meaning: 'Cảm giác thèm ăn' },
+      { id: 417, group: 'g11', kanji: '知識', kana: 'ちしき', hanviet: 'TRI THỨC', meaning: 'Kiến thức' },
+      { id: 418, group: 'g11', kanji: '天気予報', kana: 'てんきよほう', hanviet: 'THIÊN KHÍ DỰ BÁO', meaning: 'Dự báo thời tiết' },
+      { id: 419, group: 'g11', kanji: '発表', kana: 'はっぴょう', hanviet: 'PHÁT BIỂU', meaning: 'Phát biểu, công bố' },
+      { id: 420, group: 'g11', kanji: '実験', kana: 'じっけん', hanviet: 'THỰC NGHIỆM', meaning: 'Thí nghiệm' },
+      { id: 421, group: 'g11', kanji: '人口', kana: 'じんこう', hanviet: 'NHÂN KHẨU', meaning: 'Dân số' },
+      { id: 422, group: 'g11', kanji: '科学', kana: 'かがく', hanviet: 'KHOA HỌC', meaning: 'Khoa học' },
+      { id: 423, group: 'g11', kanji: '医学', kana: 'いがく', hanviet: 'Y HỌC', meaning: 'Y học' },
+      { id: 424, group: 'g11', kanji: '文学', kana: 'ぶんがく', hanviet: 'VĂN HỌC', meaning: 'Văn học' },
+      { id: 425, group: 'g11', kanji: '救急車', kana: 'きゅうきゅうしゃ', hanviet: 'CỨU CẤP XA', meaning: 'Xe cấp cứu' },
+      { id: 426, group: 'g11', kanji: '賛成', kana: 'さんせい', hanviet: 'TÁN THÀNH', meaning: 'Tán thành' },
+      { id: 427, group: 'g11', kanji: '反対', kana: 'はんたい', hanviet: 'PHẢN ĐỐI', meaning: 'Phản đối' },
+      { id: 428, group: 'g11', kanji: '男性', kana: 'だんせい', hanviet: 'NAM TÍNH', meaning: 'Nam giới' },
+      { id: 429, group: 'g11', kanji: '女性', kana: 'じょせい', hanviet: 'NỮ TÍNH', meaning: 'Nữ giới' },
+      { id: 430, group: 'g11', kanji: '婚約する', kana: 'こんやくする', hanviet: 'HÔN ƯỚC', meaning: 'Đính hôn' },
+      { id: 431, group: 'g11', kanji: '相手', kana: 'あいて', hanviet: 'TƯƠNG THỦ', meaning: 'Đối tác, đối phương' },
+      { id: 432, group: 'g11', kanji: '博士', kana: 'はかせ', hanviet: 'BÁC SĨ', meaning: 'Tiến sĩ' },
+      { id: 433, group: 'g11', kanji: '化粧品', kana: 'けしょうひん', hanviet: 'HÓA TRANG PHẨM', meaning: 'Mỹ phẩm' },
+      { id: 434, group: 'g11', kanji: '厳しい', kana: 'きびしい', hanviet: 'NGHIÊM', meaning: 'Nghiêm khắc' },
+      { id: 435, group: 'g11', kanji: '生徒', kana: 'せいと', hanviet: 'SINH ĐỒ', meaning: 'Học sinh' },
+      { id: 436, group: 'g11', kanji: '営業', kana: 'えいぎょう', hanviet: 'DOANH NGHIỆP', meaning: 'Kinh doanh' },
+      { id: 437, group: 'g11', kanji: '姿', kana: 'すがた', hanviet: 'TƯ', meaning: 'Dáng vẻ, tư thế' },
+      { id: 438, group: 'g11', kanji: '心', kana: 'こころ', hanviet: 'TÂM', meaning: 'Trái tim, tấm lòng' },
+      { id: 439, group: 'g11', kanji: '挨拶', kana: 'あいさつ', hanviet: 'AI TẠT', meaning: 'Chào hỏi' },
+      { id: 440, group: 'g11', kanji: '旅館', kana: 'りょかん', hanviet: 'LỮ QUÁN', meaning: 'Khách sạn kiểu Nhật' },
+      { id: 441, group: 'g11', kanji: '会場', kana: 'かいじょう', hanviet: 'HỘI TRƯỜNG', meaning: 'Hội trường' },
+      { id: 442, group: 'g11', kanji: '貿易', kana: 'ぼうえき', hanviet: 'MẬU DỊCH', meaning: 'Thương mại' },
+      { id: 443, group: 'g11', kanji: '遠慮', kana: 'えんりょ', hanviet: 'VIỄN LỰ', meaning: 'Ngại ngùng, giữ ý' },
+      { id: 444, group: 'g11', kanji: '講師', kana: 'こうし', hanviet: 'GIẢNG SƯ', meaning: 'Giảng viên' },
+      { id: 445, group: 'g11', kanji: '作品', kana: 'さくひん', hanviet: 'TÁC PHẨM', meaning: 'Tác phẩm' },
+      { id: 446, group: 'g11', kanji: '受賞する', kana: 'じゅしょうする', hanviet: 'THỤ THƯỞNG', meaning: 'Nhận giải thưởng' },
+      { id: 447, group: 'g11', kanji: '作家', kana: 'さっか', hanviet: 'TÁC GIA', meaning: 'Nhà văn' },
+      { id: 448, group: 'g11', kanji: '障害', kana: 'しょうがい', hanviet: 'CHƯỚNG HẠI', meaning: 'Khuyết tật' },
+      { id: 449, group: 'g11', kanji: '作曲', kana: 'さっきょく', hanviet: 'TÁC KHÚC', meaning: 'Sáng tác nhạc' },
+      { id: 450, group: 'g11', kanji: '活動', kana: 'かつどう', hanviet: 'HOẠT ĐỘNG', meaning: 'Hoạt động' },
+      { id: 451, group: 'g11', kanji: '拝見する', kana: 'はいけんする', hanviet: 'BÁI KIẾN', meaning: 'Xem, nhìn (khiêm nhường)' },
+      { id: 452, group: 'g11', kanji: '郊外', kana: 'こうがい', hanviet: 'GIAO NGOẠI', meaning: 'Ngoại ô' },
+      { id: 453, group: 'g11', kanji: '緊張する', kana: 'きんちょうする', hanviet: 'KHẨN TRƯƠNG', meaning: 'Căng thẳng' },
+      { id: 454, group: 'g11', kanji: '放送する', kana: 'ほうそうする', hanviet: 'PHÓNG TỐNG', meaning: 'Phát sóng' },
+      { id: 455, group: 'g11', kanji: '賞金', kana: 'しょうきん', hanviet: 'THƯỞNG KIM', meaning: 'Tiền thưởng' },
+      { id: 456, group: 'g11', kanji: '協力する', kana: 'きょうりょくする', hanviet: 'HIỆP LỰC', meaning: 'Hợp tác' },
+      { id: 457, group: 'g11', kanji: '感謝する', kana: 'かんしゃする', hanviet: 'CẢM TẠ', meaning: 'Cảm ơn, cảm tạ' },
+      { id: 458, group: 'g11', kanji: '迷惑', kana: 'めいわく', hanviet: 'MÊ HOẶC', meaning: 'Làm phiền' },
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCAL STORAGE
+    // =========================================================================
+    let state = {
+      activeTab: 'dictionary',
+      selectedGroup: 'all',
+      statusFilter: 'all',
+      searchQuery: '',
+      masteredIds: new Set(),
+      starredIds: new Set(),
+      // Writing Studio State
+      writeWordIndex: 0,
+      writeCharIndex: 0,
+      showGuide: true,
+      inkColor: '#1c1917',
+      brushSize: 10,
+      strokes: [], // Array of stroke point arrays for Undo
+      // Flashcard State
+      fcList: [],
+      fcIndex: 0,
+      fcFlipped: false,
+      // Quiz State
+      quizType: 'kanji-to-meaning',
+      quizLength: 10,
+      quizQuestions: [],
+      quizCurrentIdx: 0,
+      quizScore: 0,
+      quizStreak: 0,
+      quizAnswered: false,
+      quizWrongList: [],
+      // Modal State
+      modalChar: '診'
+    };
+
+    function loadProgress() {
+      try {
+        const savedMastered = JSON.parse(localStorage.getItem('kanji_n4_mastered') || '[]');
+        const savedStarred = JSON.parse(localStorage.getItem('kanji_n4_starred') || '[]');
+        state.masteredIds = new Set(savedMastered);
+        state.starredIds = new Set(savedStarred);
+
+        const savedTheme = localStorage.getItem('kanji_n4_theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        console.error('Lỗi đọc dữ liệu lưu trữ:', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('kanji_n4_mastered', JSON.stringify([...state.masteredIds]));
+        localStorage.setItem('kanji_n4_starred', JSON.stringify([...state.starredIds]));
+        updateGlobalStats();
+      } catch (e) {
+        console.error('Lỗi lưu dữ liệu:', e);
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      localStorage.setItem('kanji_n4_theme', isDark ? 'dark' : 'light');
+      if (isDark && state.inkColor === '#1c1917') {
+        setInkColor('#f5f5f4');
+      } else if (!isDark && state.inkColor === '#f5f5f4') {
+        setInkColor('#1c1917');
+      }
+    }
+
+    // =========================================================================
+    // 3. FILTERING & HELPERS
+    // =========================================================================
+    function getFilteredWords() {
+      return VOCAB_DATA.filter(item => {
+        if (state.selectedGroup !== 'all' && item.group !== state.selectedGroup) return false;
+        if (state.statusFilter === 'starred' && !state.starredIds.has(item.id)) return false;
+        if (state.statusFilter === 'mastered' && !state.masteredIds.has(item.id)) return false;
+        if (state.statusFilter === 'unmastered' && state.masteredIds.has(item.id)) return false;
+        if (state.searchQuery) {
+          const q = state.searchQuery.toLowerCase();
+          const matchKanji = item.kanji.toLowerCase().includes(q);
+          const matchKana = item.kana.toLowerCase().includes(q);
+          const matchHV = item.hanviet.toLowerCase().includes(q);
+          const matchMeaning = item.meaning.toLowerCase().includes(q);
+          if (!matchKanji && !matchKana && !matchHV && !matchMeaning) return false;
+        }
+        return true;
+      });
+    }
+
+    function getGroupShortLabel(groupId) {
+      const grp = LESSON_GROUPS.find(g => g.id === groupId);
+      if (!grp) return 'N4';
+      return grp.name.split(':')[0];
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    // Japanese Text-to-Speech (Web Speech API)
+    function speakJapanese(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt không hỗ trợ phát âm tự động');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ja-JP';
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & GLOBAL UI UPDATES
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      // Desktop nav styles
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'dark:bg-washi-800', 'text-aka-500', 'shadow-sm');
+        btn.classList.add('text-stone-600', 'dark:text-stone-400');
+      });
+      const activeDesk = document.getElementById(`tab-${tabName}`);
+      if (activeDesk) {
+        activeDesk.classList.add('bg-white', 'dark:bg-washi-800', 'text-aka-500', 'shadow-sm');
+        activeDesk.classList.remove('text-stone-600', 'dark:text-stone-400');
+      }
+
+      // Mobile nav styles
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        btn.classList.remove('text-aka-500', 'bg-aka-500/10');
+        btn.classList.add('text-stone-500', 'dark:text-stone-400');
+      });
+      const activeMob = document.getElementById(`mob-tab-${tabName}`);
+      if (activeMob) {
+        activeMob.classList.add('text-aka-500', 'bg-aka-500/10');
+        activeMob.classList.remove('text-stone-500', 'dark:text-stone-400');
+      }
+
+      if (tabName === 'writing') {
+        resizeCanvas();
+        renderWritingStudio();
+      } else if (tabName === 'kanji-index') {
+        renderKanjiIndex();
+      } else if (tabName === 'flashcard') {
+        initFlashcards();
+      } else if (tabName === 'quiz') {
+        initQuizTab();
+      } else {
+        renderDictionary();
+      }
+      lucide.createIcons();
+    }
+
+    function updateGlobalStats() {
+      const total = VOCAB_DATA.length;
+      const mastered = state.masteredIds.size;
+      const starred = state.starredIds.size;
+      const pct = Math.round((mastered / total) * 100);
+
+      document.getElementById('header-mastered-count').textContent = mastered;
+      document.getElementById('header-total-count').textContent = total;
+      document.getElementById('header-starred-count').textContent = starred;
+
+      document.getElementById('stat-mastered').textContent = mastered;
+      document.getElementById('stat-starred').textContent = starred;
+
+      document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+      document.getElementById('overall-progress-text').textContent = `${pct}% đã thuộc (${mastered}/${total})`;
+    }
+
+    function handleFilterChange() {
+      state.selectedGroup = document.getElementById('group-filter').value;
+      state.searchQuery = document.getElementById('search-input').value.trim();
+      
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (state.searchQuery) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      state.writeWordIndex = 0;
+      state.writeCharIndex = 0;
+
+      if (state.activeTab === 'dictionary') renderDictionary();
+      if (state.activeTab === 'kanji-index') renderKanjiIndex();
+      if (state.activeTab === 'writing') renderWritingStudio();
+      if (state.activeTab === 'flashcard') initFlashcards();
+      if (state.activeTab === 'quiz') initQuizTab();
+    }
+
+    function setStatusFilter(status) {
+      state.statusFilter = status;
+      document.querySelectorAll('.status-pill').forEach(pill => {
+        pill.classList.remove('bg-white', 'dark:bg-washi-800', 'text-stone-900', 'dark:text-white', 'shadow-sm');
+        pill.classList.add('text-stone-500', 'dark:text-stone-400');
+      });
+      const activePill = document.getElementById(`status-${status}`);
+      if (activePill) {
+        activePill.classList.add('bg-white', 'dark:bg-washi-800', 'text-stone-900', 'dark:text-white', 'shadow-sm');
+        activePill.classList.remove('text-stone-500', 'dark:text-stone-400');
+      }
+      handleFilterChange();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      handleFilterChange();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('group-filter').value = 'all';
+      document.getElementById('search-input').value = '';
+      setStatusFilter('all');
+    }
+
+    // =========================================================================
+    // 5. DICTIONARY, KANJI INDEX & KANJI MODAL RENDERERS
+    // =========================================================================
+    function renderDictionary() {
+      const words = getFilteredWords();
+      const grid = document.getElementById('vocab-grid');
+      const empty = document.getElementById('vocab-empty');
+      document.getElementById('stat-filtered').textContent = words.length;
+
+      if (words.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = words.map(item => {
+        const isMastered = state.masteredIds.has(item.id);
+        const isStarred = state.starredIds.has(item.id);
+        const kanjiChars = [...item.kanji].filter(ch => isKanjiChar(ch));
+        const uniqueKanjiChars = [...new Set(kanjiChars)];
+
+        const kanjiBadgesHtml = uniqueKanjiChars.map(ch => {
+          const info = getKanjiInfo(ch);
+          return `
+            <button onclick="openKanjiModal('${ch}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-aka-500/10 dark:bg-stone-900 dark:hover:bg-aka-500/20 border border-stone-200/80 dark:border-stone-700 text-[11px] transition-colors" title="Xem chi tiết chữ ${ch}">
+              <span class="font-serifjp font-bold text-stone-900 dark:text-white">${ch}</span>
+              <span class="text-indigo-600 dark:text-indigo-400 font-jp">音:${info.on.split(',')[0]}</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-jp">訓:${info.kun.split(',')[0]}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white dark:bg-washi-800 rounded-2xl border ${isMastered ? 'border-matcha-500/40' : 'border-stone-200/80 dark:border-stone-800'} p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-900 text-[11px] font-semibold text-stone-500 dark:text-stone-400">
+                  ${getGroupShortLabel(item.group)}
+                </span>
+                <div class="flex items-center gap-1">
+                  <button onclick="speakJapanese('${item.kana}')" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-900 text-ai-600 dark:text-sky-400" title="Nghe phát âm">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="toggleWordStar(${item.id})" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-900 ${isStarred ? 'text-amber-500' : 'text-stone-400'}" title="Đánh dấu yêu thích">
+                    <i data-lucide="star" class="w-4 h-4 ${isStarred ? 'fill-amber-500' : ''}"></i>
+                  </button>
+                  <button onclick="toggleWordMastered(${item.id})" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-900 ${isMastered ? 'text-matcha-600 dark:text-emerald-400' : 'text-stone-400'}" title="Đánh dấu đã thuộc">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="font-serifjp text-2xl font-bold text-stone-900 dark:text-white">${item.kanji}</h3>
+                <span class="font-jp text-sm font-semibold text-aka-500">${item.kana}</span>
+              </div>
+
+              <div class="mt-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded">
+                  ${item.hanviet}
+                </span>
+              </div>
+              <p class="text-sm font-medium text-stone-700 dark:text-stone-200 mt-1.5">${item.meaning}</p>
+            </div>
+
+            <div class="space-y-2.5 pt-2 border-t border-stone-100 dark:border-stone-800/80">
+              ${kanjiBadgesHtml ? `<div class="flex flex-wrap gap-1">${kanjiBadgesHtml}</div>` : ''}
+              <button onclick="openWordInWriting(${item.id})" class="w-full py-1.5 px-3 rounded-xl bg-stone-100 hover:bg-aka-500 hover:text-white dark:bg-stone-900 dark:hover:bg-aka-500 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Luyện viết từ này
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function toggleWordStar(id) {
+      if (state.starredIds.has(id)) {
+        state.starredIds.delete(id);
+        showToast('Đã bỏ đánh dấu sao');
+      } else {
+        state.starredIds.add(id);
+        showToast('Đã thêm vào mục yêu thích');
+      }
+      saveProgress();
+      if (state.activeTab === 'dictionary') renderDictionary();
+      if (state.activeTab === 'writing') renderWritingStudio();
+      if (state.activeTab === 'flashcard') renderFlashcard();
+    }
+
+    function toggleWordMastered(id) {
+      if (state.masteredIds.has(id)) {
+        state.masteredIds.delete(id);
+        showToast('Đã chuyển sang Chưa thuộc');
+      } else {
+        state.masteredIds.add(id);
+        showToast('Tuyệt vời! Đã đánh dấu Đã thuộc');
+      }
+      saveProgress();
+      if (state.activeTab === 'dictionary') renderDictionary();
+      if (state.activeTab === 'writing') renderWritingStudio();
+      if (state.activeTab === 'flashcard') renderFlashcard();
+    }
+
+    function renderKanjiIndex() {
+      const filteredWords = getFilteredWords();
+      let kanjiList = extractUniqueKanjiFromVocab(filteredWords);
+      if (state.searchQuery) {
+        const q = state.searchQuery.toLowerCase();
+        const extra = extractUniqueKanjiFromVocab(VOCAB_DATA).filter(k =>
+          k.char.includes(q) || k.hv.toLowerCase().includes(q) ||
+          k.on.toLowerCase().includes(q) || k.kun.toLowerCase().includes(q) ||
+          k.meaning.toLowerCase().includes(q)
+        );
+        const map = new Map();
+        [...kanjiList, ...extra].forEach(k => map.set(k.char, k));
+        kanjiList = [...map.values()];
+      }
+
+      document.getElementById('kanji-index-count').textContent = kanjiList.length;
+      const grid = document.getElementById('kanji-index-grid');
+
+      grid.innerHTML = kanjiList.map(k => `
+        <div onclick="openKanjiModal('${k.char}')" class="cursor-pointer bg-white dark:bg-washi-800 rounded-2xl border border-stone-200/80 dark:border-stone-800 hover:border-aka-500/60 p-4 shadow-sm hover:shadow-md transition-all flex items-start gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-washi-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 font-serifjp text-3xl font-bold text-stone-900 dark:text-white flex items-center justify-center shrink-0">
+            ${k.char}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">${k.hv}</span>
+              <span class="text-[10px] text-stone-400">${getGroupShortLabel(k.group)}</span>
+            </div>
+            <div class="text-xs font-semibold text-stone-700 dark:text-stone-200 truncate mt-0.5">${k.meaning}</div>
+            <div class="mt-2 space-y-1 text-[11px]">
+              <div class="text-indigo-600 dark:text-indigo-400 font-jp truncate"><strong>音:</strong> ${k.on}</div>
+              <div class="text-emerald-600 dark:text-emerald-400 font-jp truncate"><strong>訓:</strong> ${k.kun}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function openKanjiModal(ch) {
+      state.modalChar = ch;
+      const info = getKanjiInfo(ch);
+      document.getElementById('modal-kanji-char').textContent = ch;
+      document.getElementById('modal-kanji-hv').textContent = info.hv;
+      document.getElementById('modal-kanji-meaning').textContent = info.meaning;
+      document.getElementById('modal-kanji-on').textContent = info.on;
+      document.getElementById('modal-kanji-kun').textContent = info.kun;
+      document.getElementById('modal-btn-char').textContent = ch;
+
+      const related = VOCAB_DATA.filter(w => w.kanji.includes(ch));
+      const relContainer = document.getElementById('modal-related-words');
+      relContainer.innerHTML = related.map(w => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200/60 dark:border-stone-800">
+          <div>
+            <span class="font-serifjp font-bold text-base mr-1.5">${w.kanji}</span>
+            <span class="font-jp text-xs text-aka-500">(${w.kana})</span>
+            <div class="text-xs text-stone-500 dark:text-stone-400">${w.meaning}</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="speakJapanese('${w.kana}')" class="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-800 text-ai-600 dark:text-sky-400">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+            </button>
+            <button onclick="closeKanjiModal(); openWordInWriting(${w.id});" class="px-2.5 py-1 rounded-lg bg-aka-500/10 text-aka-600 dark:text-red-400 text-xs font-semibold">
+              Viết
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('modal-write-btn').onclick = () => {
+        closeKanjiModal();
+        if (related.length > 0) {
+          openWordInWriting(related[0].id, ch);
+        }
+      };
+
+      const modal = document.getElementById('kanji-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeKanjiModal() {
+      const modal = document.getElementById('kanji-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function speakKanjiReading(type) {
+      const info = getKanjiInfo(state.modalChar);
+      const raw = type === 'on' ? info.on : info.kun;
+      if (!raw || raw === '—') return;
+      const clean = raw.split(',')[0].replace(/\./g, '').trim();
+      speakJapanese(clean);
+    }
+
+    // =========================================================================
+    // 6. KANJI HANDWRITING STUDIO (CANVAS & STROKE EVALUATION)
+    // =========================================================================
+    let isDrawing = false;
+    let currentStroke = [];
+
+    function startWritingFiltered() {
+      state.writeWordIndex = 0;
+      state.writeCharIndex = 0;
+      switchTab('writing');
+    }
+
+    function openWordInWriting(wordId, targetChar = null) {
+      let words = getFilteredWords();
+      let idx = words.findIndex(w => w.id === wordId);
+      if (idx === -1) {
+        resetAllFilters();
+        words = getFilteredWords();
+        idx = words.findIndex(w => w.id === wordId);
+      }
+      state.writeWordIndex = Math.max(0, idx);
+      state.writeCharIndex = 0;
+      if (targetChar && words[state.writeWordIndex]) {
+        const cIdx = [...words[state.writeWordIndex].kanji].indexOf(targetChar);
+        if (cIdx !== -1) state.writeCharIndex = cIdx;
+      }
+      switchTab('writing');
+    }
+
+    function getCurrentWriteWord() {
+      const words = getFilteredWords();
+      if (words.length === 0) return VOCAB_DATA[0];
+      if (state.writeWordIndex >= words.length) state.writeWordIndex = 0;
+      return words[state.writeWordIndex];
+    }
+
+    function renderWritingStudio() {
+      const words = getFilteredWords();
+      const word = getCurrentWriteWord();
+      const chars = [...word.kanji];
+      if (state.writeCharIndex >= chars.length) state.writeCharIndex = 0;
+      const activeChar = chars[state.writeCharIndex] || '漢';
+
+      document.getElementById('write-lesson-badge').textContent = getGroupShortLabel(word.group);
+      document.getElementById('write-kanji').textContent = word.kanji;
+      document.getElementById('write-kana').textContent = word.kana;
+      document.getElementById('write-hanviet').textContent = word.hanviet;
+      document.getElementById('write-meaning').textContent = word.meaning;
+      document.getElementById('write-progress-counter').textContent = `${words.length ? state.writeWordIndex + 1 : 0} / ${words.length}`;
+
+      // Star & Mastered buttons
+      const isStarred = state.starredIds.has(word.id);
+      const starBtn = document.getElementById('write-star-btn');
+      starBtn.innerHTML = `<i data-lucide="star" class="w-4 h-4 ${isStarred ? 'text-amber-500 fill-amber-500' : 'text-stone-400'}"></i>`;
+
+      const isMastered = state.masteredIds.has(word.id);
+      const masterBtn = document.getElementById('write-master-btn');
+      if (isMastered) {
+        masterBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-matcha-500 bg-matcha-500/15 text-matcha-700 dark:text-emerald-300 transition-colors flex items-center gap-1.5';
+        masterBtn.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> <span>Đã thuộc</span>`;
+      } else {
+        masterBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors flex items-center gap-1.5';
+        masterBtn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i> <span>Chưa thuộc</span>`;
+      }
+
+      // Single character On/Kun card
+      const charInfo = getKanjiInfo(activeChar);
+      document.getElementById('write-single-char').textContent = activeChar;
+      document.getElementById('write-single-hv').textContent = isKanjiChar(activeChar) ? charInfo.hv : 'KANA';
+      document.getElementById('write-single-meaning').textContent = isKanjiChar(activeChar) ? charInfo.meaning : 'Chữ Hiragana / Katakana';
+      document.getElementById('write-single-on').textContent = isKanjiChar(activeChar) ? charInfo.on : '—';
+      document.getElementById('write-single-kun').textContent = isKanjiChar(activeChar) ? charInfo.kun : activeChar;
+
+      // Genkouyoushi mini boxes
+      document.getElementById('write-char-indicator').textContent = `Ký tự ${state.writeCharIndex + 1}/${chars.length}`;
+      const boxesContainer = document.getElementById('write-char-boxes');
+      boxesContainer.innerHTML = chars.map((ch, idx) => {
+        const selected = idx === state.writeCharIndex;
+        return `
+          <button onclick="selectWriteChar(${idx})" class="w-12 h-12 rounded-xl font-serifjp text-2xl font-bold border-2 transition-all flex items-center justify-center ${
+            selected
+              ? 'border-aka-500 bg-aka-500/10 text-aka-600 dark:text-red-400 scale-105 shadow-sm'
+              : 'border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:border-stone-400'
+          }">
+            ${ch}
+          </button>
+        `;
+      }).join('');
+
+      // Guide watermark
+      const guideEl = document.getElementById('canvas-guide-char');
+      guideEl.textContent = activeChar;
+      guideEl.style.opacity = state.showGuide ? '1' : '0';
+
+      clearCanvas();
+      lucide.createIcons();
+    }
+
+    function selectWriteChar(idx) {
+      state.writeCharIndex = idx;
+      renderWritingStudio();
+    }
+
+    function prevWriteWord() {
+      const words = getFilteredWords();
+      if (!words.length) return;
+      state.writeWordIndex = (state.writeWordIndex - 1 + words.length) % words.length;
+      state.writeCharIndex = 0;
+      renderWritingStudio();
+    }
+
+    function nextWriteWord() {
+      const words = getFilteredWords();
+      if (!words.length) return;
+      state.writeWordIndex = (state.writeWordIndex + 1) % words.length;
+      state.writeCharIndex = 0;
+      renderWritingStudio();
+    }
+
+    function speakCurrentWriteWord() {
+      const word = getCurrentWriteWord();
+      if (word) speakJapanese(word.kana);
+    }
+
+    function toggleCurrentStar(source) {
+      const word = source === 'fc' ? state.fcList[state.fcIndex] : getCurrentWriteWord();
+      if (word) toggleWordStar(word.id);
+    }
+
+    function toggleCurrentMastered(source) {
+      const word = source === 'fc' ? state.fcList[state.fcIndex] : getCurrentWriteWord();
+      if (word) toggleWordMastered(word.id);
+    }
+
+    function toggleCanvasGuide() {
+      state.showGuide = !state.showGuide;
+      const guideEl = document.getElementById('canvas-guide-char');
+      const btn = document.getElementById('btn-toggle-guide');
+      guideEl.style.opacity = state.showGuide ? '1' : '0';
+      btn.classList.toggle('opacity-50', !state.showGuide);
+    }
+
+    function setInkColor(color) {
+      state.inkColor = color;
+      ['ink-black', 'ink-red', 'ink-blue'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('ring-2', 'ring-offset-1', 'ring-stone-400');
+      });
+      const map = { '#1c1917': 'ink-black', '#f5f5f4': 'ink-black', '#D9381E': 'ink-red', '#2B5B84': 'ink-blue' };
+      const activeEl = document.getElementById(map[color]);
+      if (activeEl) activeEl.classList.add('ring-2', 'ring-offset-1', 'ring-stone-400');
+    }
+
+    function setBrushSize(size) {
+      state.brushSize = parseInt(size, 10) || 10;
+    }
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      const canvas = document.getElementById('kanji-canvas');
+      if (!wrapper || !canvas) return;
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      const guideEl = document.getElementById('canvas-guide-char');
+      if (guideEl) guideEl.style.fontSize = `${Math.round(rect.width * 0.65)}px`;
+      redrawStrokes();
+    }
+
+    function redrawStrokes() {
+      const canvas = document.getElementById('kanji-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      state.strokes.forEach(stroke => {
+        if (stroke.points.length < 1) return;
+        ctx.strokeStyle = stroke.color;
+        ctx.lineWidth = stroke.size;
+        ctx.beginPath();
+        ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+        for (let i = 1; i < stroke.points.length; i++) {
+          ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+        }
+        if (stroke.points.length === 1) {
+          ctx.lineTo(stroke.points[0].x + 0.1, stroke.points[0].y + 0.1);
+        }
+        ctx.stroke();
+      });
+    }
+
+    function clearCanvas() {
+      state.strokes = [];
+      redrawStrokes();
+      const badge = document.getElementById('score-badge');
+      const fb = document.getElementById('score-feedback');
+      if (badge) {
+        badge.textContent = '--';
+        badge.className = 'w-14 h-14 rounded-2xl bg-stone-100 dark:bg-stone-900 flex items-center justify-center font-bold text-lg text-stone-400';
+      }
+      if (fb) fb.textContent = 'Hãy viết lên ô giấy bên cạnh và bấm Chấm điểm';
+    }
+
+    function undoStroke() {
+      if (state.strokes.length === 0) return;
+      state.strokes.pop();
+      redrawStrokes();
+    }
+
+    function evaluateHandwriting() {
+      const canvas = document.getElementById('kanji-canvas');
+      if (!canvas || state.strokes.length === 0) {
+        showToast('Bạn chưa viết nét nào lên bảng!');
+        return;
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const word = getCurrentWriteWord();
+      const ch = [...word.kanji][state.writeCharIndex] || '漢';
+
+      // Render reference character onto offscreen canvas
+      const refCanvas = document.createElement('canvas');
+      refCanvas.width = w;
+      refCanvas.height = h;
+      const rCtx = refCanvas.getContext('2d');
+      rCtx.fillStyle = '#000000';
+      rCtx.font = `bold ${Math.round(w * 0.65)}px "Noto Serif JP", serif`;
+      rCtx.textAlign = 'center';
+      rCtx.textBaseline = 'middle';
+      rCtx.fillText(ch, w / 2, h / 2);
+
+      const userData = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const refData = rCtx.getImageData(0, 0, w, h).data;
+
+      let userPixels = 0;
+      let refPixels = 0;
+      let overlapPixels = 0;
+
+      for (let i = 3; i < userData.length; i += 16) {
+        const uOn = userData[i] > 40;
+        const rOn = refData[i] > 40;
+        if (uOn) userPixels++;
+        if (rOn) refPixels++;
+        if (uOn && rOn) overlapPixels++;
+      }
+
+      if (userPixels < 15) {
+        showToast('Nét viết quá ngắn, hãy hoàn thành chữ trước khi chấm!');
+        return;
+      }
+
+      const precision = overlapPixels / Math.max(1, userPixels);
+      const recall = overlapPixels / Math.max(1, refPixels);
+      const rawScore = (precision * 0.55 + recall * 0.45) * 145;
+      const score = Math.min(99, Math.max(45, Math.round(rawScore)));
+
+      const badge = document.getElementById('score-badge');
+      const fb = document.getElementById('score-feedback');
+      badge.textContent = `${score}đ`;
+
+      if (score >= 85) {
+        badge.className = 'w-14 h-14 rounded-2xl bg-matcha-500/15 text-matcha-600 dark:text-emerald-400 flex items-center justify-center font-extrabold text-lg';
+        fb.textContent = 'Xuất sắc! Tỷ lệ cân đối và chuẩn xác theo ô chữ mẫu.';
+      } else if (score >= 70) {
+        badge.className = 'w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-extrabold text-lg';
+        fb.textContent = 'Khá tốt! Hãy căn chỉnh độ dài các nét sát khung chữ thập hơn.';
+      } else {
+        badge.className = 'w-14 h-14 rounded-2xl bg-aka-500/15 text-aka-600 dark:text-red-400 flex items-center justify-center font-extrabold text-lg';
+        fb.textContent = 'Cần luyện thêm: Hãy bật Chữ mẫu mờ và tô đúng trọng tâm ô vuông.';
+      }
+    }
+
+    function initCanvasEvents() {
+      const canvas = document.getElementById('kanji-canvas');
+      if (!canvas) return;
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      };
+
+      const startDraw = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        const pos = getPos(e);
+        currentStroke = { color: state.inkColor, size: state.brushSize, points: [pos] };
+        state.strokes.push(currentStroke);
+        redrawStrokes();
+      };
+
+      const moveDraw = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        currentStroke.points.push(pos);
+        redrawStrokes();
+      };
+
+      const endDraw = () => {
+        isDrawing = false;
+      };
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+      window.addEventListener('resize', () => {
+        if (state.activeTab === 'writing') resizeCanvas();
+      });
+    }
+
+    // =========================================================================
+    // 7. 3D SMART FLASHCARDS
+    // =========================================================================
+    function initFlashcards() {
+      const words = getFilteredWords();
+      state.fcList = words.length > 0 ? [...words] : [...VOCAB_DATA];
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      if (!state.fcList || state.fcList.length === 0) return;
+      const word = state.fcList[state.fcIndex];
+      const inner = document.getElementById('fc-inner');
+      if (state.fcFlipped) inner.classList.add('rotate-y-180');
+      else inner.classList.remove('rotate-y-180');
+
+      document.getElementById('fc-counter').textContent = `${state.fcIndex + 1} / ${state.fcList.length}`;
+      document.getElementById('fc-group-badge').textContent = getGroupShortLabel(word.group);
+      document.getElementById('fc-front-kanji').textContent = word.kanji;
+
+      const frontKana = document.getElementById('fc-front-kana');
+      frontKana.textContent = word.kana;
+      const showFuri = document.getElementById('fc-show-furigana').checked;
+      frontKana.classList.toggle('opacity-0', !showFuri);
+
+      const isStarred = state.starredIds.has(word.id);
+      document.getElementById('fc-star-btn').innerHTML = `<i data-lucide="star" class="w-5 h-5 ${isStarred ? 'text-amber-500 fill-amber-500' : 'text-stone-400'}"></i>`;
+
+      document.getElementById('fc-back-kanji').textContent = word.kanji;
+      document.getElementById('fc-back-kana').textContent = word.kana;
+      document.getElementById('fc-back-hanviet').textContent = word.hanviet;
+      document.getElementById('fc-back-meaning').textContent = word.meaning;
+
+      const uniqueChars = [...new Set([...word.kanji].filter(ch => isKanjiChar(ch)))];
+      const breakdownEl = document.getElementById('fc-kanji-breakdown');
+      breakdownEl.innerHTML = uniqueChars.map(ch => {
+        const info = getKanjiInfo(ch);
+        return `
+          <div class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs">
+            <span class="font-serifjp font-bold text-sm text-aka-500 mr-1">${ch}</span>
+            <span class="font-bold text-amber-600 dark:text-amber-400">${info.hv}</span>
+            <div class="text-[11px] text-stone-500 dark:text-stone-400 font-jp mt-0.5">
+              音: ${info.on} | 訓: ${info.kun}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function flipFlashcard() {
+      state.fcFlipped = !state.fcFlipped;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      if (!state.fcList.length) return;
+      state.fcIndex = (state.fcIndex - 1 + state.fcList.length) % state.fcList.length;
+      state.fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function nextFlashcard() {
+      if (!state.fcList.length) return;
+      state.fcIndex = (state.fcIndex + 1) % state.fcList.length;
+      state.fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function markFlashcardAndNext(mastered) {
+      const word = state.fcList[state.fcIndex];
+      if (word && mastered && !state.masteredIds.has(word.id)) {
+        state.masteredIds.add(word.id);
+        saveProgress();
+        showToast(`Đã thuộc: ${word.kanji}`);
+      }
+      nextFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      state.fcList.sort(() => Math.random() - 0.5);
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+      renderFlashcard();
+      showToast('Đã xáo trộn thứ tự thẻ');
+    }
+
+    function speakFlashcardWord() {
+      const word = state.fcList[state.fcIndex];
+      if (word) speakJapanese(word.kana);
+    }
+
+    function jumpToWritingFromFC() {
+      const word = state.fcList[state.fcIndex];
+      if (word) openWordInWriting(word.id);
+    }
+
+    // =========================================================================
+    // 8. MULTI-MODE QUIZ ENGINE (AUTO-START + KEYBOARD + RETRY WRONG)
+    // =========================================================================
+    function selectQuizType(type) {
+      state.quizType = type;
+      document.querySelectorAll('.qtype-btn').forEach(btn => {
+        btn.classList.remove('border-aka-500', 'bg-aka-500/5');
+        btn.classList.add('border-stone-200', 'dark:border-stone-700');
+      });
+      const active = document.getElementById(`qtype-${type}`);
+      if (active) {
+        active.classList.add('border-aka-500', 'bg-aka-500/5');
+        active.classList.remove('border-stone-200', 'dark:border-stone-700');
+      }
+    }
+
+    function selectQuizLength(len) {
+      state.quizLength = len;
+      const sel = document.getElementById('quiz-length-select');
+      if (sel) sel.value = String(len);
+    }
+
+    function initQuizTab() {
+      selectQuizType(state.quizType);
+      selectQuizLength(state.quizLength);
+      startQuiz();
+    }
+
+    function buildQuizQuestionsFromPool(pool, customLength) {
+      const requestedLen = customLength || state.quizLength;
+
+      if (state.quizType === 'on-kun-quiz') {
+        let kanjiPool = extractUniqueKanjiFromVocab(pool).filter(k => k.on !== '—' || k.kun !== '—');
+        const fullKanjiPool = extractUniqueKanjiFromVocab(VOCAB_DATA).filter(k => k.on !== '—' || k.kun !== '—');
+        if (kanjiPool.length < 4) {
+          kanjiPool = [...fullKanjiPool];
+        }
+        const shuffledKanji = [...kanjiPool].sort(() => Math.random() - 0.5);
+        const count = requestedLen === 'all' ? shuffledKanji.length : Math.min(requestedLen, shuffledKanji.length);
+        const selectedKanji = shuffledKanji.slice(0, count);
+
+        return selectedKanji.map(k => {
+          const askOn = k.on !== '—' && (k.kun === '—' || Math.random() > 0.5);
+          const correctReading = askOn ? k.on : k.kun;
+          const distractors = fullKanjiPool
+            .filter(other => other.char !== k.char)
+            .map(other => askOn ? other.on : other.kun)
+            .filter(r => r && r !== '—' && r !== correctReading);
+          const uniqueDistractors = [...new Set(distractors)].sort(() => Math.random() - 0.5).slice(0, 3);
+          const options = [
+            { id: k.char, label: correctReading },
+            ...uniqueDistractors.map((r, i) => ({ id: `d-${i}`, label: r }))
+          ].sort(() => Math.random() - 0.5);
+
+          return {
+            rawItem: k,
+            target: {
+              id: k.char,
+              kanji: k.char,
+              kana: correctReading.split(',')[0].replace(/\./g, '').trim(),
+              hanviet: k.hv,
+              meaning: k.meaning,
+              explanation: `Chữ ${k.char} (${k.hv} — ${k.meaning}): Âm On là ${k.on}, Âm Kun là ${k.kun}.`
+            },
+            askOn,
+            options
+          };
+        });
+      } else {
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        const count = requestedLen === 'all' ? shuffled.length : Math.min(requestedLen, shuffled.length);
+        const selectedWords = shuffled.slice(0, count);
+
+        return selectedWords.map(target => {
+          const distractors = VOCAB_DATA
+            .filter(w => w.id !== target.id && w.kanji !== target.kanji && w.meaning !== target.meaning)
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3);
+          const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+          return {
+            rawItem: target,
+            target: {
+              ...target,
+              explanation: `${target.kanji} (${target.kana}) — Hán Việt: ${target.hanviet} — Nghĩa: ${target.meaning}`
+            },
+            options
+          };
+        });
+      }
+    }
+
+    function startQuiz(customPool = null) {
+      let pool = customPool || getFilteredWords();
+      if (pool.length < 4 && !customPool) {
+        pool = [...VOCAB_DATA];
+        showToast('Nhóm lọc có ít hơn 4 từ, tự động lấy từ toàn bộ kho N4');
+      }
+
+      const poolCountEl = document.getElementById('quiz-pool-count');
+      if (poolCountEl) {
+        poolCountEl.textContent = state.quizType === 'on-kun-quiz'
+          ? `${extractUniqueKanjiFromVocab(pool).length} chữ Kanji`
+          : `${pool.length} từ vựng`;
+      }
+
+      state.quizQuestions = buildQuizQuestionsFromPool(pool, customPool ? customPool.length : state.quizLength);
+      state.quizCurrentIdx = 0;
+      state.quizScore = 0;
+      state.quizStreak = 0;
+      state.quizAnswered = false;
+      state.quizWrongList = [];
+
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-active').classList.remove('hidden');
+
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      if (!state.quizQuestions || state.quizQuestions.length === 0) return;
+      const q = state.quizQuestions[state.quizCurrentIdx];
+      state.quizAnswered = false;
+
+      const total = state.quizQuestions.length;
+      const current = state.quizCurrentIdx + 1;
+      document.getElementById('quiz-q-number').textContent = `Câu ${current} / ${total}`;
+      document.getElementById('quiz-streak').textContent = state.quizStreak;
+      document.getElementById('quiz-score').textContent = state.quizScore;
+      document.getElementById('quiz-progress-bar').style.width = `${Math.round((current / total) * 100)}%`;
+
+      const expBox = document.getElementById('quiz-explanation');
+      expBox.classList.add('hidden');
+
+      const promptLabel = document.getElementById('quiz-prompt-label');
+      const questionText = document.getElementById('quiz-question-text');
+      const hintText = document.getElementById('quiz-hint-text');
+      const audioBtn = document.getElementById('quiz-audio-btn');
+
+      if (state.quizType === 'on-kun-quiz') {
+        promptLabel.textContent = q.askOn
+          ? 'Chọn ÂM ON (音読み - Katakana) của chữ Hán sau'
+          : 'Chọn ÂM KUN (訓読み - Hiragana) của chữ Hán sau';
+        questionText.textContent = q.target.kanji;
+        questionText.className = 'font-serifjp text-5xl font-bold text-stone-900 dark:text-white';
+        hintText.textContent = `Hán Việt: ${q.target.hanviet} (${q.target.meaning})`;
+        audioBtn.classList.add('hidden');
+      } else if (state.quizType === 'kanji-to-meaning') {
+        promptLabel.textContent = 'Chọn nghĩa tiếng Việt & âm Hán Việt đúng';
+        questionText.textContent = q.target.kanji;
+        questionText.className = 'font-serifjp text-4xl sm:text-5xl font-bold text-stone-900 dark:text-white';
+        hintText.textContent = '';
+        audioBtn.classList.remove('hidden');
+      } else if (state.quizType === 'kanji-to-kana') {
+        promptLabel.textContent = 'Chọn cách đọc Hiragana đúng của từ';
+        questionText.textContent = q.target.kanji;
+        questionText.className = 'font-serifjp text-4xl sm:text-5xl font-bold text-stone-900 dark:text-white';
+        hintText.textContent = `Nghĩa: ${q.target.meaning} (${q.target.hanviet})`;
+        audioBtn.classList.remove('hidden');
+      } else {
+        promptLabel.textContent = 'Chọn từ vựng Kanji tương ứng';
+        questionText.textContent = q.target.meaning;
+        questionText.className = 'text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white';
+        hintText.textContent = `Âm Hán Việt: ${q.target.hanviet}`;
+        audioBtn.classList.add('hidden');
+      }
+
+      const optionsContainer = document.getElementById('quiz-options');
+      optionsContainer.innerHTML = q.options.map((opt, idx) => {
+        let label = '';
+        let sub = '';
+        if (state.quizType === 'on-kun-quiz') {
+          label = opt.label;
+          sub = '';
+        } else if (state.quizType === 'kanji-to-meaning') {
+          label = opt.meaning;
+          sub = `[${opt.hanviet}]`;
+        } else if (state.quizType === 'kanji-to-kana') {
+          label = opt.kana;
+          sub = '';
+        } else {
+          label = opt.kanji;
+          sub = opt.kana;
+        }
+
+        return `
+          <button onclick="submitQuizAnswer(${idx})" id="qopt-${idx}" class="group p-4 rounded-2xl border-2 border-stone-200 dark:border-stone-700 hover:border-ai-500 dark:hover:border-sky-400 text-left transition-all flex items-start gap-3">
+            <span class="w-6 h-6 rounded-lg bg-stone-100 dark:bg-stone-900 group-hover:bg-ai-500 group-hover:text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+              ${idx + 1}
+            </span>
+            <div class="flex flex-col justify-center">
+              <span class="${state.quizType === 'meaning-to-kanji' ? 'font-serifjp text-2xl' : 'font-jp text-base'} font-bold">${label}</span>
+              ${sub ? `<span class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">${sub}</span>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function submitQuizAnswer(selectedIdx) {
+      if (state.quizAnswered) return;
+      const q = state.quizQuestions[state.quizCurrentIdx];
+      if (!q || !q.options[selectedIdx]) return;
+      state.quizAnswered = true;
+
+      const chosen = q.options[selectedIdx];
+      const isCorrect = chosen.id === q.target.id;
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.getElementById(`qopt-${idx}`);
+        if (!btn) return;
+        btn.disabled = true;
+        if (opt.id === q.target.id) {
+          btn.classList.remove('border-stone-200', 'dark:border-stone-700');
+          btn.classList.add('border-matcha-500', 'bg-matcha-500/15', 'text-matcha-700', 'dark:text-emerald-300');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.remove('border-stone-200', 'dark:border-stone-700');
+          btn.classList.add('border-aka-500', 'bg-aka-500/15', 'text-aka-600', 'dark:text-red-300');
+        }
+      });
+
+      const expBox = document.getElementById('quiz-explanation');
+      const expStatus = document.getElementById('quiz-exp-status');
+      const expDetail = document.getElementById('quiz-exp-detail');
+      const nextBtnText = document.querySelector('#quiz-next-btn span');
+
+      if (isCorrect) {
+        state.quizScore++;
+        state.quizStreak++;
+        expStatus.textContent = '✓ Chính xác!';
+        expStatus.className = 'text-xs font-bold uppercase tracking-wider text-matcha-600 dark:text-emerald-400';
+        speakJapanese(q.target.kana);
+      } else {
+        state.quizStreak = 0;
+        state.quizWrongList.push(q);
+        expStatus.textContent = '✕ Chưa chính xác';
+        expStatus.className = 'text-xs font-bold uppercase tracking-wider text-aka-500';
+      }
+
+      expDetail.textContent = q.target.explanation;
+      if (nextBtnText) {
+        nextBtnText.textContent = state.quizCurrentIdx + 1 >= state.quizQuestions.length ? 'Xem kết quả' : 'Câu tiếp theo';
+      }
+      expBox.classList.remove('hidden');
+
+      document.getElementById('quiz-streak').textContent = state.quizStreak;
+      document.getElementById('quiz-score').textContent = state.quizScore;
+      lucide.createIcons();
+    }
+
+    function nextQuizQuestion() {
+      state.quizCurrentIdx++;
+      if (state.quizCurrentIdx < state.quizQuestions.length) {
+        renderQuizQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      document.getElementById('quiz-active').classList.add('hidden');
+      document.getElementById('quiz-result').classList.remove('hidden');
+
+      const total = state.quizQuestions.length;
+      const pct = total > 0 ? Math.round((state.quizScore / total) * 100) : 0;
+      document.getElementById('quiz-final-score').textContent = `${state.quizScore} / ${total}`;
+      document.getElementById('quiz-final-percent').textContent = `Độ chính xác: ${pct}%`;
+
+      const wrongSec = document.getElementById('quiz-wrong-section');
+      const wrongListEl = document.getElementById('quiz-wrong-list');
+      const retryBtn = document.getElementById('quiz-retry-wrong-btn');
+
+      if (state.quizWrongList.length === 0) {
+        retryBtn.classList.add('hidden');
+        wrongSec.innerHTML = `<div class="p-4 rounded-2xl bg-matcha-500/10 text-matcha-700 dark:text-emerald-300 text-sm font-semibold text-center">Xuất sắc! Bạn đã trả lời đúng 100% câu hỏi!</div>`;
+      } else {
+        retryBtn.classList.remove('hidden');
+        wrongSec.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Các câu cần ôn tập lại (${state.quizWrongList.length} câu):</div>
+          <div id="quiz-wrong-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+            ${state.quizWrongList.map(q => {
+              const w = q.target;
+              return `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200/70 dark:border-stone-800">
+                  <div>
+                    <span class="font-serifjp font-bold text-lg mr-2">${w.kanji}</span>
+                    <span class="font-jp text-xs text-aka-500 font-semibold">(${w.kana})</span>
+                    <div class="text-xs text-stone-600 dark:text-stone-400 mt-0.5"><strong class="text-amber-600 dark:text-amber-400">${w.hanviet}</strong> — ${w.meaning}</div>
+                  </div>
+                  <button onclick="speakJapanese('${w.kana}')" class="p-2 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-800 text-ai-600 dark:text-sky-400">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function retryWrongQuestions() {
+      if (!state.quizWrongList || state.quizWrongList.length === 0) return;
+      const wrongItems = state.quizWrongList.map(q => q.rawItem);
+      startQuiz(wrongItems);
+    }
+
+    function speakQuizWord() {
+      const q = state.quizQuestions[state.quizCurrentIdx];
+      if (q) speakJapanese(q.target.kana);
+    }
+
+    // Keyboard Shortcuts for Quiz (1-4 to select, Enter/Space for next)
+    window.addEventListener('keydown', (e) => {
+      if (state.activeTab !== 'quiz') return;
+      if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (document.getElementById('quiz-active').classList.contains('hidden')) return;
+
+      if (['1', '2', '3', '4'].includes(e.key) && !state.quizAnswered) {
+        e.preventDefault();
+        submitQuizAnswer(parseInt(e.key, 10) - 1);
+      } else if ((e.key === 'Enter' || e.key === ' ') && state.quizAnswered) {
+        e.preventDefault();
+        nextQuizQuestion();
+      }
+    });
+
+    // =========================================================================
+    // 9. INITIALIZATION ON PAGE LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+
+      // Populate Lesson Group Dropdown
+      const groupSelect = document.getElementById('group-filter');
+      LESSON_GROUPS.forEach(grp => {
+        const count = VOCAB_DATA.filter(v => v.group === grp.id).length;
+        const opt = document.createElement('option');
+        opt.value = grp.id;
+        opt.textContent = `${grp.name} (${count} từ)`;
+        groupSelect.appendChild(opt);
+      });
+
+      // Set initial ink color for dark mode if needed
+      if (document.documentElement.classList.contains('dark')) {
+        state.inkColor = '#f5f5f4';
+      }
+
+      updateGlobalStats();
+      initCanvasEvents();
+      setStatusFilter('all');
+      switchTab('dictionary');
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
